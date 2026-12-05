@@ -39,7 +39,6 @@ def test_pivots_are_confirmed_and_strict():
     cs=candles([(2,3,1,2),(3,5,2,4),(2,3,1,2),(1,2,0,1),(2,3,1,2)])
     ps=detect_pivots(cs,1,1)
     assert any(p.kind is PivotKind.HIGH and p.index==1 and p.confirmation_index==2 for p in ps)
-    assert detect_pivots(cs,0,1)==() if False else True
     with pytest.raises(ValueError): detect_pivots(cs,1,0)
 
 def test_trend_classification():
@@ -65,7 +64,7 @@ def test_price_clustering():
 
 def test_touch_detection():
     cs=candles([(10,12,9,11),(11,13,10,12),(12,14,11,13)])
-    assert len(find_touches(cs,10,0))==1
+    assert len(find_touches(cs,10,0))==2
     assert len(find_touches(cs,11,0,wick_based=False))==1
     with pytest.raises(ValueError): find_touches(cs,10,-1)
 
