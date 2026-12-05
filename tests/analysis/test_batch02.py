@@ -28,6 +28,8 @@ def test_atr_wilder_and_validation():
 
 def test_indicators_values_and_validation():
     assert simple_moving_average([1,2,3,4],2)==(None,1.5,2.5,3.5)
+    assert simple_moving_average([1],2)==(None,)
+    assert relative_strength_index([1],2)==(None,)
     assert exponential_moving_average([1,2,3,4],2)==(None,1.5,2.5,3.5)
     assert relative_strength_index([1,2,3,4],2)[2]==100
     assert relative_strength_index([4,3,2,1],2)[2]==0
@@ -115,8 +117,8 @@ def test_invalid_input_and_remaining_decision_paths():
     with pytest.raises(TypeError): classify_trend([object()])
     with pytest.raises(ValueError): detect_structure_breaks(cs,(), "bullish")
     with pytest.raises(TypeError): detect_structure_breaks([object()],())
-    with pytest.raises(TypeError): cluster_prices([True],0)
-    with pytest.raises(TypeError): find_touches(cs,True,0)
+    with pytest.raises(ValueError): cluster_prices([True],0)
+    with pytest.raises(ValueError): find_touches(cs,True,0)
     with pytest.raises(ValueError): find_touches(cs,10,0,wick_based=1)
     with pytest.raises(TypeError): build_zones([object()])
     zone=build_zones(cluster_prices([10],0))[0]
