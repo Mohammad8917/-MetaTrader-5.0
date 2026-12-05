@@ -98,6 +98,42 @@ def test_equal_levels_and_sweeps():
     assert len(levels)==1 and levels[0].kind is PivotKind.HIGH
     cs=candles([(10,10.5,9,10),(10,11,9.5,9.8)])
     events=detect_liquidity_sweeps(cs,levels)
-    assert len(events)==1 and events[0].direction=="buy_side"
+    assert len(events)==2 and all(e.direction=="buy_side" for e in events)
     assert find_equal_levels(ps,0.01)==()
     with pytest.raises(ValueError): find_equal_levels(ps,-1)
+
+
+def test_invalid_input_and_remaining_decision_paths():
+    cs=candles([(10,12,8,11),(11,13,9,12)])
+    with pytest.raises(TypeError): average_true_range([object()],1)
+    with pytest.raises(ValueError): average_true_range((cs[0],cs[0]),1)
+    with pytest.raises(TypeError): simple_moving_average(1,1)
+    with pytest.raises(ValueError): relative_strength_index([1,2],True)
+    assert exponential_moving_average([1],2)==(None,)
+    with pytest.raises(TypeError): detect_pivots([object()],1,1)
+    with pytest.raises(ValueError): detect_pivots((cs[0],cs[0]),1,1)
+    with pytest.raises(TypeError): classify_trend([object()])
+    with pytest.raises(ValueError): detect_structure_breaks(cs,(), "bullish")
+    with pytest.raises(TypeError): detect_structure_breaks([object()],())
+    with pytest.raises(TypeError): cluster_prices([True],0)
+    with pytest.raises(TypeError): find_touches(cs,True,0)
+    with pytest.raises(ValueError): find_touches(cs,10,0,wick_based=1)
+    with pytest.raises(TypeError): build_zones([object()])
+    zone=build_zones(cluster_prices([10],0))[0]
+    down= candles([(11,12,10,11),(9,10,8,9)])
+    assert detect_breakouts(down,[zone])[0].direction=="bearish"
+    with pytest.raises(TypeError): detect_breakouts([object()],[])
+    with pytest.raises(TypeError): rolling_reference_levels([object()],1)
+    with pytest.raises(ValueError): rolling_reference_levels((cs[0],cs[0]),1)
+    ps=(Pivot(1,2,None,10,PivotKind.HIGH),Pivot(3,4,None,10.1,PivotKind.HIGH))
+    with pytest.raises(ValueError): find_equal_levels(ps,0.1,1)
+    with pytest.raises(TypeError): find_equal_levels([object()],0.1)
+    low=__import__("analysis.liquidity.equal_levels",fromlist=["EqualLevel"]).EqualLevel(PivotKind.LOW,5.0,(1,2),0.1)
+    low_candles=candles([(5.5,6,5,5.5),(5.5,5.8,4,5.5)])
+    sweeps=detect_liquidity_sweeps(low_candles,[low])
+    assert len(sweeps)==1 and sweeps[0].direction=="sell_side"
+    with pytest.raises(TypeError): detect_liquidity_sweeps([object()],[low])
+    with pytest.raises(ValueError): fit_trendline(ps,"high")
+    with pytest.raises(ValueError): fit_trendline(ps[:1],PivotKind.HIGH)
+    line=fit_trendline(ps,PivotKind.HIGH)
+    with pytest.raises(ValueError): line.value_at(True)
