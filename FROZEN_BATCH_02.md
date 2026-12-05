@@ -1,11 +1,11 @@
-# Frozen implementation batch 02
+# Batch 02 SHA register — NOT FROZEN
 
-Status: FROZEN after source review and automated test gate.
+Status: PENDING — source files are committed, but automated tests have not yet executed successfully. Do not treat this batch as frozen or accepted.
 Branch: phase2-analysis-batch02
 Implementation commit: 23c60f0751cfc0bfb1ae9b88ffddec9e018b2edd
 Base commit: 6744ae644aae9ffb0dbab6815f8497d3081d3826
 
-The following 20 implementation files form one immutable batch. Their Git blob SHA values are the content identities to verify before any future change.
+The following 20 implementation files are the proposed batch. These Git blob SHA values are a provisional content register. Freeze and acceptance are blocked until the full test suite runs successfully and its output is reviewed.
 
 | # | File | Git blob SHA |
 |---:|---|---|
@@ -31,3 +31,8 @@ The following 20 implementation files form one immutable batch. Their Git blob S
 | 20 | analysis/liquidity/sweeps.py | 1fdeb017d082602aae5e02fa6b4e4fa01621b3c0 |
 
 Do not edit these paths after acceptance. Any correction requires an explicit unfreeze, a new review, and a new frozen manifest revision.
+
+
+## Verification blocker
+
+The GitHub repository connector cannot execute Python tests, and no GitHub Actions run was returned for the branch commits. Therefore no passing test result, coverage percentage, or formal freeze is claimed. Run the workflow and verify its complete result before changing this register to FROZEN.
