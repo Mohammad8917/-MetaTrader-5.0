@@ -1,0 +1,208 @@
+"""Batch 01 tests for the read-only MT5 client and symbol discovery."""
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
+from core.contracts import SymbolMetadata
+from core.errors import DataValidationError, MT5OperationError, MT5UnavailableError
+from mt5.connection.client import MT5Client
+from mt5.connection.reconnect import ReconnectPolicy
+from mt5.symbol_metadata.discovery import SymbolDiscovery
+from mt5.symbol_metadata.models import SymbolMetadata as ExportedSymbolMetadata
+
+
+class FakeApi:
+    def __init__(self):
+        self.initialized = True
+        self.terminal = SimpleNamespace(name="Terminal", build=5000)
+        self.shutdown_calls = 0
+        self.initialize_calls = []
+        self.last = (-1, "fake error")
+        self.symbol = SimpleNamespace(name="EURUSD", digits=5, point=0.00001,
+                                      trade_tick_size=0.00001,
+                                      trade_contract_size=100000,
+                                      currency_base="EUR", currency_profit="USD",
+                                      currency_margin="USD")
+        self.symbols = [SimpleNamespace(name="GBPUSD"), SimpleNamespace(name="EURUSD"),
+                        SimpleNamespace(name="EURUSD"), SimpleNamespace(name=None)]
+    def initialize(self, **kwargs):
+        self.initialize_calls.append(kwargs)
+        return self.initialized
+    def terminal_info(self):
+        return self.terminal
+    def shutdown(self):
+        self.shutdown_calls += 1
+    def last_error(self):
+        return self.last
+    def symbol_info(self, name):
+        return self.symbol if name == "EURUSD" else None
+    def symbols_get(self):
+        return self.symbols
+    def copy_rates_from(self, *args, **kwargs):
+        return [{"ok": True}]
+
+
+def install_api(monkeypatch, api):
+    monkeypatch.setattr("mt5.connection.client.importlib.import_module", lambda name: api)
+
+
+def test_client_connect_idempotent_path_and_context_manager(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client(terminal_path="C:/terminal64.exe")
+    client.connect()
+    assert client.connected
+    assert api.initialize_calls == [{"path": "C:/terminal64.exe"}]
+    client.connect()
+    assert len(api.initialize_calls) == 1
+    assert client.call("copy_rates_from", "EURUSD") == [{"ok": True}]
+    client.close()
+    assert not client.connected and api.shutdown_calls == 1
+
+    api2 = FakeApi()
+    install_api(monkeypatch, api2)
+    with MT5Client() as entered:
+        assert entered.connected
+        assert api2.initialize_calls == [{}]
+    assert api2.shutdown_calls == 1
+
+
+def test_client_invalid_path_and_missing_dependency(monkeypatch):
+    with pytest.raises(ValueError):
+        MT5Client(terminal_path=" ")
+    client = MT5Client()
+    def missing(_):
+        raise ImportError("not installed")
+    monkeypatch.setattr("mt5.connection.client.importlib.import_module", missing)
+    with pytest.raises(MT5UnavailableError, match="not installed"):
+        client.connect()
+
+
+def test_client_initialization_false_and_exception(monkeypatch):
+    api = FakeApi()
+    api.initialized = False
+    install_api(monkeypatch, api)
+    with pytest.raises(MT5UnavailableError, match="fake error"):
+        MT5Client().connect()
+    api = FakeApi()
+    def boom(**kwargs):
+        raise RuntimeError("init")
+    api.initialize = boom
+    install_api(monkeypatch, api)
+    with pytest.raises(MT5UnavailableError, match="raised"):
+        MT5Client().connect()
+
+
+def test_client_stale_connection_is_shutdown_then_reinitialized(monkeypatch):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    client.connect()
+    api.terminal = None
+    client.connect()
+    assert api.shutdown_calls == 1
+    assert len(api.initialize_calls) == 2
+    assert client.connected
+
+
+def test_client_health_check_failure_and_last_error_fallback(monkeypatch):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    with pytest.raises(MT5UnavailableError):
+        client.require_connection()
+    client.connect()
+    api.terminal = None
+    with pytest.raises(MT5UnavailableError, match="unavailable"):
+        client.require_connection()
+    assert not client.connected
+
+    api = FakeApi()
+    api.last_error = Mock(side_effect=RuntimeError("last error"))
+    install_api(monkeypatch, api)
+    with pytest.raises(MT5UnavailableError, match="unavailable"):
+        MT5Client().connect()
+
+
+def test_client_rejects_non_read_only_and_missing_or_failing_operations(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client()
+    client.connect()
+    for operation in ("order_send", "shutdown", "", None):
+        with pytest.raises(MT5OperationError):
+            client.call(operation)
+    with pytest.raises(MT5OperationError, match="unavailable"):
+        client.call("symbol_select")
+    api.copy_rates_from = lambda *a, **k: None
+    with pytest.raises(MT5OperationError, match="no data"):
+        client.call("copy_rates_from")
+    def fail(*a, **k):
+        raise RuntimeError("call")
+    api.copy_rates_from = fail
+    with pytest.raises(MT5OperationError, match="raised"):
+        client.call("copy_rates_from")
+
+
+def test_client_shutdown_failure_and_close_without_api(monkeypatch):
+    client = MT5Client()
+    client.close()
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client.connect()
+    def fail():
+        raise RuntimeError("shutdown")
+    api.shutdown = fail
+    with pytest.raises(MT5OperationError):
+        client.close()
+    assert not client.connected
+
+
+def test_reconnect_policy_validation_and_delay_edges():
+    policy = ReconnectPolicy(4, 1, 5, 2)
+    assert [policy.delay_for(i) for i in range(1, 5)] == [1, 2, 4, 5]
+    assert ReconnectPolicy(2, 0, 5, 2).delay_for(1) == 0
+    assert ReconnectPolicy(2, 1, 0, 2).delay_for(1) == 0
+    assert ReconnectPolicy(2, 8, 5, 2).delay_for(1) == 5
+    assert ReconnectPolicy(2, 1, 5, 1).delay_for(2) == 1
+    assert ReconnectPolicy(3, 1, 5, 1e308).delay_for(3) == 5
+    for kwargs in ({"max_attempts": 0}, {"max_attempts": True},
+                   {"initial_delay_seconds": -1}, {"max_delay_seconds": float("nan")},
+                   {"multiplier": 0}, {"multiplier": True}):
+        with pytest.raises(ValueError):
+            ReconnectPolicy(**kwargs)
+    for attempt in (0, 5, True, 1.5):
+        with pytest.raises(ValueError):
+            policy.delay_for(attempt)
+
+
+def test_symbol_discovery_mapping_and_error_translation(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client()
+    client.connect()
+    discovery = SymbolDiscovery(client)
+    metadata = discovery.discover(" EURUSD ")
+    assert isinstance(metadata, SymbolMetadata)
+    assert metadata.name == "EURUSD" and metadata.digits == 5
+    assert discovery.available_symbols() == ("EURUSD", "GBPUSD")
+    assert ExportedSymbolMetadata is SymbolMetadata
+    with pytest.raises(ValueError):
+        discovery.discover(" ")
+    api.symbol = SimpleNamespace(name="EURUSD", digits=True, point=0.1)
+    with pytest.raises(DataValidationError):
+        discovery.discover("EURUSD")
+    api.symbols = None
+    with pytest.raises(MT5OperationError):
+        discovery.available_symbols()
+
+
+def test_symbol_discovery_optional_fields_default_to_empty_and_zero(monkeypatch):
+    api = FakeApi()
+    api.symbol = SimpleNamespace(name="USDJPY", digits=3, point=0.001)
+    install_api(monkeypatch, api)
+    client = MT5Client()
+    client.connect()
+    meta = SymbolDiscovery(client).discover("USDJPY")
+    assert meta.trade_tick_size == 0 and meta.currency_base == ""
