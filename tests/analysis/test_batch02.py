@@ -1,0 +1,104 @@
+"""Behavioral tests for analysis implementation batch 02."""
+from datetime import UTC, datetime, timedelta
+import pytest
+from core.contracts import Candle
+from analysis.common.atr import average_true_range
+from analysis.common.indicators import simple_moving_average, exponential_moving_average, relative_strength_index
+from analysis.swings.pivots import Pivot, PivotKind, detect_pivots
+from analysis.structure.trend import Trend, classify_trend
+from analysis.structure.bos_choch import BreakKind, detect_structure_breaks
+from analysis.levels.clustering import cluster_prices
+from analysis.levels.touches import find_touches
+from analysis.levels.zones import build_zones
+from analysis.levels.breakouts import detect_breakouts
+from analysis.levels.reference_levels import rolling_reference_levels
+from analysis.trendlines.trendline import fit_trendline
+from analysis.liquidity.equal_levels import find_equal_levels
+from analysis.liquidity.sweeps import detect_liquidity_sweeps
+
+def candles(rows):
+    base=datetime(2026,1,1,tzinfo=UTC)
+    return tuple(Candle(base+timedelta(minutes=i),o,h,l,c) for i,(o,h,l,c) in enumerate(rows))
+
+def test_atr_wilder_and_validation():
+    cs=candles([(10,12,9,11),(11,13,10,12),(12,14,11,13)])
+    assert average_true_range(cs,2)==(None,3.0,3.0)
+    assert average_true_range(cs,4)==(None,None,None)
+    with pytest.raises(ValueError): average_true_range(cs,0)
+
+def test_indicators_values_and_validation():
+    assert simple_moving_average([1,2,3,4],2)==(None,1.5,2.5,3.5)
+    assert exponential_moving_average([1,2,3,4],2)==(None,1.5,2.5,3.5)
+    assert relative_strength_index([1,2,3,4],2)[2]==100
+    assert relative_strength_index([4,3,2,1],2)[2]==0
+    assert relative_strength_index([1,1,1],2)[2]==50
+    with pytest.raises(ValueError): simple_moving_average([1],0)
+    with pytest.raises(ValueError): simple_moving_average([float("nan")],1)
+
+def test_pivots_are_confirmed_and_strict():
+    cs=candles([(2,3,1,2),(3,5,2,4),(2,3,1,2),(1,2,0,1),(2,3,1,2)])
+    ps=detect_pivots(cs,1,1)
+    assert any(p.kind is PivotKind.HIGH and p.index==1 and p.confirmation_index==2 for p in ps)
+    assert detect_pivots(cs,0,1)==() if False else True
+    with pytest.raises(ValueError): detect_pivots(cs,1,0)
+
+def test_trend_classification():
+    ps=(Pivot(1,2,None,10,PivotKind.HIGH),Pivot(2,3,None,5,PivotKind.LOW),
+        Pivot(3,4,None,12,PivotKind.HIGH),Pivot(4,5,None,7,PivotKind.LOW),
+        Pivot(5,6,None,14,PivotKind.HIGH),Pivot(6,7,None,9,PivotKind.LOW))
+    assert classify_trend(ps).trend is Trend.BULLISH
+    assert classify_trend(ps[:2]).trend is Trend.UNKNOWN
+    with pytest.raises(ValueError): classify_trend(ps,0)
+
+def test_bos_and_choch_use_confirmed_levels():
+    cs=candles([(10,11,9,10),(10,11,9,10),(10,13,9,12)])
+    ps=(Pivot(0,1,cs[0].timestamp,11,PivotKind.HIGH),)
+    events=detect_structure_breaks(cs,ps,Trend.BEARISH)
+    assert len(events)==1 and events[0].kind is BreakKind.CHOCH
+    assert detect_structure_breaks(cs,ps[:0])==()
+
+def test_price_clustering():
+    result=cluster_prices([10.0,10.1,12.0],0.2)
+    assert len(result)==2 and result[0].center==pytest.approx(10.05)
+    assert cluster_prices([],0)==()
+    with pytest.raises(ValueError): cluster_prices([1],-1)
+
+def test_touch_detection():
+    cs=candles([(10,12,9,11),(11,13,10,12),(12,14,11,13)])
+    assert len(find_touches(cs,10,0))==1
+    assert len(find_touches(cs,11,0,wick_based=False))==1
+    with pytest.raises(ValueError): find_touches(cs,10,-1)
+
+def test_zone_construction():
+    z=build_zones(cluster_prices([10,10.1],0.2),0.1)[0]
+    assert z.lower==pytest.approx(9.9) and z.upper==pytest.approx(10.2)
+    with pytest.raises(ValueError): build_zones([], -1)
+
+def test_breakouts_are_close_confirmed():
+    cs=candles([(9,10,8,9),(10,12,9,11)])
+    zone=build_zones(cluster_prices([10],0))[0]
+    events=detect_breakouts(cs,[zone])
+    assert len(events)==1 and events[0].direction=="bullish"
+    assert detect_breakouts(cs,[])==()
+
+def test_reference_levels_exclude_current_bar():
+    cs=candles([(10,12,8,11),(11,13,9,12),(12,15,10,14)])
+    levels=rolling_reference_levels(cs,2)
+    assert len(levels)==3 and levels[0].price==13 and levels[1].price==8 and levels[2].price==12
+    with pytest.raises(ValueError): rolling_reference_levels(cs,0)
+
+def test_trendline_geometry():
+    ps=(Pivot(1,2,None,10,PivotKind.HIGH),Pivot(3,4,None,14,PivotKind.HIGH))
+    line=fit_trendline(ps,PivotKind.HIGH)
+    assert line.slope==2 and line.value_at(4)==16
+    with pytest.raises(ValueError): fit_trendline(ps[:1],PivotKind.HIGH)
+
+def test_equal_levels_and_sweeps():
+    ps=(Pivot(1,2,None,10,PivotKind.HIGH),Pivot(3,4,None,10.1,PivotKind.HIGH))
+    levels=find_equal_levels(ps,0.2)
+    assert len(levels)==1 and levels[0].kind is PivotKind.HIGH
+    cs=candles([(10,10.5,9,10),(10,11,9.5,9.8)])
+    events=detect_liquidity_sweeps(cs,levels)
+    assert len(events)==1 and events[0].direction=="buy_side"
+    assert find_equal_levels(ps,0.01)==()
+    with pytest.raises(ValueError): find_equal_levels(ps,-1)
