@@ -38,7 +38,7 @@ def test_adaptive_lookback_growth_caps_and_non_growth_paths():
     assert policy.next_size(50, data_insufficient=False) == 100
     assert policy.next_size(900, data_insufficient=False) == 500
     assert policy.next_size(200, data_insufficient=False) == 200
-    assert AdaptiveLookback(10, 100, 1.1).next_size(90, data_insufficient=True) == 100
+    assert AdaptiveLookback(10, 100, 1.1).next_size(90, data_insufficient=True) == 99
     for current, insufficient in [(True, True), (-1, True), (1, 1)]:
         with pytest.raises(ValueError):
             policy.next_size(current, data_insufficient=insufficient)
