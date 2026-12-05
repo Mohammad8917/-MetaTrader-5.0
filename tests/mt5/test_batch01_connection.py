@@ -128,6 +128,7 @@ def test_client_health_check_failure_and_last_error_fallback(monkeypatch):
     assert not client.connected
 
     api = FakeApi()
+    api.initialized = False
     api.last_error = Mock(side_effect=RuntimeError("last error"))
     install_api(monkeypatch, api)
     with pytest.raises(MT5UnavailableError, match="unavailable"):
