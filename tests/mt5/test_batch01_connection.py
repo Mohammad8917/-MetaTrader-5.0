@@ -36,7 +36,7 @@ class FakeApi:
     def last_error(self):
         return self.last
     def symbol_info(self, name):
-        return self.symbol if name == "EURUSD" else None
+        return self.symbol if name == getattr(self.symbol, "name", None) else None
     def symbols_get(self):
         return self.symbols
     def copy_rates_from(self, *args, **kwargs):
@@ -44,7 +44,16 @@ class FakeApi:
 
 
 def install_api(monkeypatch, api):
-    monkeypatch.setattr("mt5.connection.client.importlib.import_module", lambda name: api)
+    # Patch only the client module's importlib reference. Patching through a
+    # dotted string can resolve mt5.connection after importlib is replaced,
+    # causing pytest's resolver to receive the FakeApi object as a package.
+    import mt5.connection.client as client_module
+
+    monkeypatch.setattr(
+        client_module,
+        "importlib",
+        SimpleNamespace(import_module=lambda name: api),
+    )
 
 
 def test_client_connect_idempotent_path_and_context_manager(monkeypatch):
