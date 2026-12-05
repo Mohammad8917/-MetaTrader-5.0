@@ -41,7 +41,7 @@ jobs:
           --cov=core
           --cov=mt5
           --cov=analysis
-          --cov=scripts
+          --cov=scripts.probe_mt5
           --cov-branch
           --cov-report=term-missing
           --cov-report=xml:coverage.xml
