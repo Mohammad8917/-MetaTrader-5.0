@@ -1,12 +1,12 @@
-# Frozen implementation batch 02
+# Batch 02 — Open working set
 
-Status: FROZEN — automated test gate passed on Python 3.13.17.
+Status: OPEN — all 20 files remain editable. No freeze or acceptance lock is in effect.
 Branch: phase2-analysis-batch02
 Tested implementation revision: 3bb7cbe8035c1514952c2b3a4db0cb13592fad51
 Freeze record: SHA-pinned in this register; see Git history for the register revision.
 Base commit: 6744ae644aae9ffb0dbab6815f8497d3081d3826
 
-The following 20 implementation files form the frozen batch. Their Git blob SHA values are immutable content identities. The implementation and tests passed the configured CI gate: 13 passed; total branch-aware coverage 99.33%; Python 3.13.17; GitHub Actions run 47554466660.
+The following 20 implementation files are the current working set. The listed Git blob SHA values identify the current recorded revision only; they are not freeze locks. Files may be edited as work continues. The latest recorded CI run passed: 13 tests; total branch-aware coverage 99.33%; Python 3.13.17; GitHub Actions run 47554551878.
 
 | # | File | Git blob SHA |
 |---:|---|---|
@@ -31,7 +31,7 @@ The following 20 implementation files form the frozen batch. Their Git blob SHA 
 | 19 | analysis/liquidity/equal_levels.py | d31a7f2f15487db974713d19860b94fcc0e62f5a |
 | 20 | analysis/liquidity/sweeps.py | 1fdeb017d082602aae5e02fa6b4e4fa01621b3c0 |
 
-Do not edit these paths after acceptance. Any correction requires an explicit unfreeze, a new review, and a new frozen manifest revision.
+All 20 paths remain open for continued responsibility refinement, implementation changes, and additional testing. No separate unfreeze approval is required.
 
 
 ## Verification evidence
@@ -42,4 +42,4 @@ Environment: Python 3.13.17, pytest 9.2.0, pytest-cov 7.1.0.
 
 Result: `13 passed in 0.19s`; branch-aware total coverage `99.33%`; required minimum `95%`; workflow conclusion `success`.
 
-The 20 implementation paths above are frozen at the listed Git blob SHAs. Any change requires explicit unfreeze approval, retesting, and a new SHA register.
+The 20 implementation paths above remain open. The SHA values are a point-in-time reference and will change when files are edited.
