@@ -134,7 +134,7 @@ def test_client_rejects_non_read_only_and_missing_or_failing_operations(monkeypa
         with pytest.raises(MT5OperationError):
             client.call(operation)
     with pytest.raises(MT5OperationError, match="unavailable"):
-        client.call("symbol_select")
+        client.call("copy_ticks_from")
     api.copy_rates_from = lambda *a, **k: None
     with pytest.raises(MT5OperationError, match="no data"):
         client.call("copy_rates_from")
