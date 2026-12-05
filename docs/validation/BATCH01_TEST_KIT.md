@@ -21,7 +21,7 @@ Run from the repository root with the project's supported Python 3.13.17+ runtim
 
 ```powershell
 python -m pip install pytest pytest-cov
-python -m pytest tests/core/test_batch01_core.py tests/mt5/test_batch01_market_data.py tests/mt5/test_batch01_connection.py tests/scripts/test_batch01_probe.py tests/analysis/test_batch02.py --strict-config --strict-markers --tb=long --cov=core --cov=mt5 --cov=analysis --cov=scripts --cov-branch --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=95
+python -m pytest tests/core/test_batch01_core.py tests/mt5/test_batch01_market_data.py tests/mt5/test_batch01_connection.py tests/scripts/test_batch01_probe.py tests/analysis/test_batch02.py --strict-config --strict-markers --tb=long --cov=core --cov=mt5 --cov=analysis --cov=scripts.probe_mt5 --cov-branch --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=95
 ```
 
 The 95% threshold is a gate, not a claimed result. A local or CI run must pass
