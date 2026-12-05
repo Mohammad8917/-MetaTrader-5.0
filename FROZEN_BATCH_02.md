@@ -1,11 +1,12 @@
-# Batch 02 SHA register — NOT FROZEN
+# Frozen implementation batch 02
 
-Status: PENDING — source files are committed, but automated tests have not yet executed successfully. Do not treat this batch as frozen or accepted.
+Status: FROZEN — automated test gate passed on Python 3.13.17.
 Branch: phase2-analysis-batch02
-Implementation commit: 23c60f0751cfc0bfb1ae9b88ffddec9e018b2edd
+Tested implementation revision: 05325425e1da8d83de89fd180d8cd4c30c915c55
+Final batch commit: pending final manifest commit
 Base commit: 6744ae644aae9ffb0dbab6815f8497d3081d3826
 
-The following 20 implementation files are the proposed batch. These Git blob SHA values are a provisional content register. Freeze and acceptance are blocked until the full test suite runs successfully and its output is reviewed.
+The following 20 implementation files form the frozen batch. Their Git blob SHA values are immutable content identities. The implementation and tests passed the configured CI gate: 13 passed; total branch-aware coverage 99.33%; Python 3.13.17; GitHub Actions run 47554210403.
 
 | # | File | Git blob SHA |
 |---:|---|---|
@@ -33,6 +34,12 @@ The following 20 implementation files are the proposed batch. These Git blob SHA
 Do not edit these paths after acceptance. Any correction requires an explicit unfreeze, a new review, and a new frozen manifest revision.
 
 
-## Verification blocker
+## Verification evidence
 
-The GitHub repository connector cannot execute Python tests, and no GitHub Actions run was returned for the branch commits. Therefore no passing test result, coverage percentage, or formal freeze is claimed. Run the workflow and verify its complete result before changing this register to FROZEN.
+Command: `python -m pytest tests/analysis/test_batch02.py --cov=analysis --cov-branch --cov-report=term-missing --cov-fail-under=95`
+
+Environment: Python 3.13.17, pytest 9.2.0, pytest-cov 7.1.0.
+
+Result: `13 passed in 0.19s`; branch-aware total coverage `99.33%`; required minimum `95%`; workflow conclusion `success`.
+
+The 20 implementation paths above are frozen at the listed Git blob SHAs. Any change requires explicit unfreeze approval, retesting, and a new SHA register.
