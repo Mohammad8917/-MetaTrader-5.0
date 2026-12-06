@@ -1,16 +1,44 @@
 """Build price-zone bounds from price clusters."""
-from dataclasses import dataclass
 from collections.abc import Sequence
+from dataclasses import dataclass
+from math import isfinite
+
 from analysis.levels.clustering import PriceCluster
 
-@dataclass(frozen=True,slots=True)
-class PriceZone:
-    lower:float
-    upper:float
-    center:float
-    observations:int
 
-def build_zones(clusters:Sequence[PriceCluster],padding:float=0.0)->tuple[PriceZone,...]:
-    if isinstance(padding,bool) or not isinstance(padding,(int,float)) or padding<0: raise ValueError("padding must be non-negative")
-    if any(not isinstance(c,PriceCluster) for c in clusters): raise TypeError("clusters must contain PriceCluster")
-    return tuple(PriceZone(c.lower-padding,c.upper+padding,(c.lower+c.upper)/2,len(c.members)) for c in clusters)
+@dataclass(frozen=True, slots=True)
+class PriceZone:
+    lower: float
+    upper: float
+    center: float
+    observations: int
+
+
+def build_zones(
+    clusters: Sequence[PriceCluster], padding: float = 0.0
+) -> tuple[PriceZone, ...]:
+    """Build finite zone bounds from validated clusters and non-negative padding."""
+    if isinstance(padding, bool) or not isinstance(padding, (int, float)):
+        raise ValueError("padding must be a finite non-negative number")
+    try:
+        padding_value = float(padding)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise ValueError("padding must be a finite non-negative number") from exc
+    if not isfinite(padding_value) or padding_value < 0:
+        raise ValueError("padding must be a finite non-negative number")
+    if not isinstance(clusters, Sequence):
+        raise TypeError("clusters must be a sequence of PriceCluster objects")
+    if any(not isinstance(cluster, PriceCluster) for cluster in clusters):
+        raise TypeError("clusters must contain PriceCluster objects")
+
+    zones = []
+    for cluster in clusters:
+        lower = cluster.lower - padding_value
+        upper = cluster.upper + padding_value
+        center = cluster.lower / 2 + cluster.upper / 2
+        if not all(isfinite(value) for value in (lower, upper, center)):
+            raise ValueError("price-zone bounds must remain finite")
+        zones.append(
+            PriceZone(lower, upper, center, len(cluster.members))
+        )
+    return tuple(zones)
