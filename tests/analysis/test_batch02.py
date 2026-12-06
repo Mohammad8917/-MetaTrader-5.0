@@ -285,3 +285,17 @@ def test_trendline_rejects_non_finite_coefficients_and_evaluation():
     )
     with pytest.raises(ValueError, match="finite numeric range"):
         line.value_at(10**1000)
+
+
+def test_pivot_contract_rejects_invalid_indices_kind_and_prices():
+    with pytest.raises(ValueError, match="non-negative integer"):
+        Pivot(True, 2, None, 1.0, PivotKind.HIGH)
+    with pytest.raises(ValueError, match="follow the pivot index"):
+        Pivot(2, 2, None, 1.0, PivotKind.HIGH)
+    with pytest.raises(ValueError, match="PivotKind"):
+        Pivot(1, 2, None, 1.0, "high")
+    for price in (True, float("nan"), float("inf"), 10**1000):
+        with pytest.raises(ValueError, match="finite"):
+            Pivot(1, 2, None, price, PivotKind.HIGH)
+    with pytest.raises(TypeError, match="sequence"):
+        detect_pivots(iter(candles([(1, 2, 0, 1)])), 1, 1)
