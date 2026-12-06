@@ -375,7 +375,7 @@ def test_symbol_discovery_chains_vendor_record_access_failures(monkeypatch):
         def name(self):
             raise RuntimeError("vendor metadata accessor failed")
 
-    api.symbol = BrokenMetadata()
+    api.symbol_info = lambda name: BrokenMetadata()
     with pytest.raises(DataValidationError, match="invalid metadata") as captured:
         SymbolDiscovery(client).discover("EURUSD")
     assert isinstance(captured.value.__cause__, RuntimeError)
