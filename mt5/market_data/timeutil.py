@@ -9,7 +9,7 @@ from math import isfinite
 from numbers import Real
 
 
-def from_epoch_seconds(value: int | float) -> datetime:
+def from_epoch_seconds(value: Real) -> datetime:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError("Epoch timestamp must be a real number")
     seconds = float(value)
