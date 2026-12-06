@@ -118,6 +118,7 @@ Interpretation safeguards:
 - Hardened trendline fitting and evaluation to reject non-finite coefficients and values caused by arithmetic overflow.
 - Hardened the `Pivot` value object with non-negative index, strictly later confirmation-index, enum-kind, and finite-price contracts; pivot detection now rejects one-shot/non-sequence candle inputs before indexing.
 - Hardened symbol metadata adapters to translate expected vendor record-access and iteration failures into domain exceptions while preserving the original exception as the cause; regression tests cover both property-access and iterator failures.
+- Hardened candle/tick mapping and collection adapters to translate expected vendor record-access and iterator failures into `DataValidationError` while preserving the original cause; regression tests cover failing record accessors and failing iterators.
 
 ### Validation status
 
