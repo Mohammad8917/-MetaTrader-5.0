@@ -24,13 +24,15 @@ class ReconnectPolicy:
             raise ValueError("max_attempts must be at least 1")
         for field_name in ("initial_delay_seconds", "max_delay_seconds", "multiplier"):
             value = getattr(self, field_name)
-            invalid_number = (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not isfinite(value)
-            )
-            if invalid_number:
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{field_name} must be a finite number")
+            try:
+                normalized = float(value)
+            except (OverflowError, TypeError, ValueError) as exc:
+                raise ValueError(f"{field_name} must be a finite number") from exc
+            if not isfinite(normalized):
                 raise ValueError(f"{field_name} must be finite")
+            object.__setattr__(self, field_name, normalized)
         if self.initial_delay_seconds < 0 or self.max_delay_seconds < 0:
             raise ValueError("Retry delays cannot be negative")
         if self.multiplier < 1:
