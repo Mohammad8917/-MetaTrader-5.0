@@ -65,7 +65,7 @@ Interpretation safeguards:
 ### Phase 1 acceptance criteria
 
 1. Repository-wide Python scan completed with tool version and exact command recorded.
-2. Findings separated into A (40 frozen files), B (other production code), and C (tests).
+2. Findings separated into A (40 formerly frozen files), B (other production code), and C (tests).
 3. Every proposed dead-code finding manually reviewed for dynamic or indirect use.
 4. No source or test file changed during inventory.
 5. Findings and recommendations documented; any implementation deferred for separate approval.
