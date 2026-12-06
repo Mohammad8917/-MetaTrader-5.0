@@ -109,6 +109,8 @@ Interpretation safeguards:
 - Hardened `AdaptiveLookback` so an oversized integer `growth_factor` cannot leak `OverflowError` from `math.isfinite`; accepted integer factors are normalized to the declared float representation. Growth arithmetic now uses the exact integer ratio of the normalized float, avoiding intermediate float overflow for very large but valid bar counts and bounds.
 - Hardened UTC normalization in canonical Candle/Tick contracts and DomainEvent envelopes so valid-but-unrepresentable aware datetimes fail through the documented `ValueError` boundary instead of leaking platform datetime conversion exceptions.
 - Added regression coverage for oversized adaptive growth factors, arbitrary-precision lookback growth, and aware datetimes whose UTC conversion falls outside Python's supported datetime range.
+- Hardened the standalone MT5 `to_utc` utility so exceptions from timezone-offset evaluation and UTC conversion boundaries are normalized to `ValueError`; added a regression case for an aware datetime that cannot be represented in UTC.
+- Hardened `ReconnectPolicy` numeric configuration by converting accepted integer/float values through an overflow-safe boundary, checking finiteness after conversion, and storing the normalized float representation; added regression cases for oversized integer delay and multiplier values.
 
 ### Validation status
 
