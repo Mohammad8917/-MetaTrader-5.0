@@ -189,3 +189,39 @@ def test_breakouts_reject_non_chronological_candles():
     with pytest.raises(ValueError,match="chronological"):
         detect_breakouts(tuple(reversed(ordered)),[zone])
 
+
+
+def test_price_grouping_rejects_overflow_and_keeps_large_finite_means():
+    with pytest.raises(ValueError, match="finite"):
+        cluster_prices([1.0], 10**1000)
+    with pytest.raises(ValueError, match="finite"):
+        cluster_prices([10**1000], 0)
+    clusters = cluster_prices([1e308, 1e308], 0)
+    assert clusters[0].center == 1e308
+    assert clusters[0].lower == 1e308
+    assert clusters[0].upper == 1e308
+
+    with pytest.raises(ValueError, match="finite"):
+        build_zones(clusters, float("nan"))
+    with pytest.raises(ValueError, match="finite"):
+        build_zones(clusters, 10**1000)
+    assert build_zones(clusters)[0].center == 1e308
+
+
+def test_equal_levels_reject_non_finite_inputs_and_use_stable_mean():
+    pivots = (
+        Pivot(1, 2, None, 1e308, PivotKind.HIGH),
+        Pivot(3, 4, None, 1e308, PivotKind.HIGH),
+    )
+    levels = find_equal_levels(pivots, 0)
+    assert levels[0].price == 1e308
+    with pytest.raises(ValueError, match="finite"):
+        find_equal_levels(pivots, float("nan"))
+    with pytest.raises(ValueError, match="finite"):
+        find_equal_levels(pivots, 10**1000)
+    invalid = (
+        Pivot(1, 2, None, float("nan"), PivotKind.HIGH),
+        Pivot(3, 4, None, 1.0, PivotKind.HIGH),
+    )
+    with pytest.raises(ValueError, match="finite"):
+        find_equal_levels(invalid, 0)
