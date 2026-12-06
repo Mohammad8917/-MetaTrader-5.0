@@ -144,3 +144,22 @@ def test_candle_series_validation_order_type_and_flag():
         validate_candles([first], require_chronological=1)
     with pytest.raises(DataValidationError):
         validate_candles([second, first])
+
+def test_tick_mapping_reads_object_attributes_and_optional_defaults():
+    milliseconds = SimpleNamespace(
+        time_msc=1767225600123,
+        bid=1.1,
+        ask=1.2,
+        last=1.15,
+        volume_real=2.5,
+    )
+    tick = tick_from_mt5(milliseconds)
+    assert tick.timestamp.microsecond == 123000
+    assert tick.bid == 1.1 and tick.ask == 1.2
+    assert tick.last == 1.15 and tick.volume == 2.5
+
+    seconds = SimpleNamespace(time=1767225600, bid=1.0, ask=1.1)
+    fallback = tick_from_mt5(seconds)
+    assert fallback.timestamp == T0
+    assert fallback.last == 0.0 and fallback.volume == 0.0
+
