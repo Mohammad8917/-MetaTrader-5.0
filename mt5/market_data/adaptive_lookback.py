@@ -44,9 +44,9 @@ class AdaptiveLookback:
             raise ValueError("data_insufficient must be a boolean")
         if not data_insufficient:
             return max(self.minimum_bars, min(current_bars, self.maximum_bars))
-        if current_bars >= self.maximum_bars:
-            return self.maximum_bars
-        if current_bars > self.maximum_bars / self.growth_factor:
-            return self.maximum_bars
-        grown = max(self.minimum_bars, int(current_bars * self.growth_factor))
+        numerator, denominator = self.growth_factor.as_integer_ratio()
+        grown = max(
+            self.minimum_bars,
+            (current_bars * numerator) // denominator,
+        )
         return min(grown, self.maximum_bars)
