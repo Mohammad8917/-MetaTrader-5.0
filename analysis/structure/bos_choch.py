@@ -41,6 +41,20 @@ def detect_structure_breaks(
         raise TypeError("candles must contain Candle objects")
     if any(not isinstance(pivot, Pivot) for pivot in pivots):
         raise TypeError("pivots must contain Pivot objects")
+    if any(
+        candles[index].timestamp <= candles[index - 1].timestamp
+        for index in range(1, len(candles))
+    ):
+        raise ValueError("candles must be chronological")
+    if any(
+        pivots[index].confirmation_index
+        < pivots[index - 1].confirmation_index
+        for index in range(1, len(pivots))
+    ):
+        raise ValueError("pivots must be ordered by confirmation index")
+    pivot_keys = [(pivot.index, pivot.kind) for pivot in pivots]
+    if len(set(pivot_keys)) != len(pivot_keys):
+        raise ValueError("pivot index and kind pairs must be unique")
 
     bias = initial_trend
     used: set[tuple[int, PivotKind]] = set()
