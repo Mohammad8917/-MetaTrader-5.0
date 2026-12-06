@@ -60,5 +60,7 @@ def tick_from_mt5(record: Any) -> Tick:
 def ticks_from_mt5(records: Iterable[Any]) -> tuple[Tick, ...]:
     try:
         return tuple(tick_from_mt5(record) for record in records)
-    except (OSError, RuntimeError, TypeError) as exc:
+    except DataValidationError:
+        raise
+    except (OSError, OverflowError, RuntimeError, TypeError, ValueError) as exc:
         raise DataValidationError("MT5 tick records must be iterable") from exc
