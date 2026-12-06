@@ -72,6 +72,7 @@ def test_probe_module_entry_point_exits_successfully(monkeypatch, capsys):
     )
     monkeypatch.setitem(sys.modules, "MetaTrader5", api)
     monkeypatch.setattr(sys, "argv", ["probe_mt5"])
+    monkeypatch.delitem(sys.modules, "scripts.probe_mt5", raising=False)
 
     with pytest.raises(SystemExit) as raised:
         runpy.run_module("scripts.probe_mt5", run_name="__main__", alter_sys=True)
