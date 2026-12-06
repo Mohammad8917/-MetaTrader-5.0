@@ -37,6 +37,16 @@ def test_candle_utc_conversion_and_immutability():
         candle.close = 9
 
 
+def test_contract_rejects_aware_datetime_outside_utc_range():
+    from datetime import timezone
+
+    unrepresentable = datetime.min.replace(tzinfo=timezone(timedelta(hours=1)))
+    with pytest.raises(ValueError):
+        Candle(unrepresentable, 1, 2, 0, 1)
+    with pytest.raises(ValueError):
+        Tick(unrepresentable, 1, 2)
+
+
 @pytest.mark.parametrize("kwargs", [
     {"timestamp": "2026-01-01", "open": 1, "high": 2, "low": 0, "close": 1},
     {"timestamp": datetime(2026, 1, 1), "open": 1, "high": 2, "low": 0, "close": 1},
