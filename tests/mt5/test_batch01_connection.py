@@ -260,3 +260,24 @@ def test_symbol_discovery_rejects_non_iterable_symbols_result(monkeypatch):
     with pytest.raises(MT5OperationError, match="non-iterable"):
         SymbolDiscovery(client).available_symbols()
 
+def test_client_reconnect_continues_when_stale_shutdown_raises(monkeypatch):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    client.connect()
+
+    def terminal_failure():
+        raise RuntimeError("stale terminal")
+
+    def shutdown_failure():
+        api.shutdown_calls += 1
+        raise RuntimeError("shutdown failed")
+
+    api.terminal_info = terminal_failure
+    api.shutdown = shutdown_failure
+    client.connect()
+
+    assert api.shutdown_calls == 1
+    assert len(api.initialize_calls) == 2
+    assert client.connected
+
