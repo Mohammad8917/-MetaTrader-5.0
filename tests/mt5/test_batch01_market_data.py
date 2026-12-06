@@ -67,6 +67,10 @@ def test_epoch_and_utc_conversions_and_errors():
         to_utc("2026-01-01")
     with pytest.raises(ValueError):
         to_utc(datetime(2026, 1, 1))
+    from datetime import timedelta, timezone
+    unrepresentable = datetime.min.replace(tzinfo=timezone(timedelta(hours=1)))
+    with pytest.raises(ValueError):
+        to_utc(unrepresentable)
 
 
 @pytest.mark.parametrize("value, expected", [
