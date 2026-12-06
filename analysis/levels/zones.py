@@ -33,6 +33,8 @@ def build_zones(
 
     zones = []
     for cluster in clusters:
+        if isinstance(cluster.lower, bool) or isinstance(cluster.upper, bool):
+            raise ValueError("cluster bounds must be finite numbers")
         try:
             lower_price = float(cluster.lower)
             upper_price = float(cluster.upper)
