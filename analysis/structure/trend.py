@@ -46,6 +46,12 @@ def classify_trend(
         raise TypeError("pivots must be a sequence of Pivot objects")
     if any(not isinstance(pivot, Pivot) for pivot in pivots):
         raise TypeError("pivots must contain Pivot objects")
+    if any(
+        pivots[index].confirmation_index
+        < pivots[index - 1].confirmation_index
+        for index in range(1, len(pivots))
+    ):
+        raise ValueError("pivots must be ordered by confirmation index")
 
     highs = [pivot.price for pivot in pivots if pivot.kind is PivotKind.HIGH]
     lows = [pivot.price for pivot in pivots if pivot.kind is PivotKind.LOW]
