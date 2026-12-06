@@ -49,6 +49,8 @@ def test_trend_classification():
         Pivot(5,6,None,14,PivotKind.HIGH),Pivot(6,7,None,9,PivotKind.LOW))
     assert classify_trend(ps).trend is Trend.BULLISH
     assert classify_trend(ps[:2]).trend is Trend.UNKNOWN
+    with pytest.raises(TypeError, match="pivots must be a sequence"):
+        classify_trend(iter(ps))
     with pytest.raises(ValueError): classify_trend(ps,0)
 
 def test_bos_and_choch_use_confirmed_levels():
@@ -57,6 +59,8 @@ def test_bos_and_choch_use_confirmed_levels():
     events=detect_structure_breaks(cs,ps,Trend.BEARISH)
     assert len(events)==1 and events[0].kind is BreakKind.CHOCH
     assert detect_structure_breaks(cs,ps[:0])==()
+    with pytest.raises(TypeError, match="pivots must be a sequence"):
+        detect_structure_breaks(cs,iter(ps))
 
 def test_price_clustering():
     result=cluster_prices([10.0,10.1,12.0],0.2)
