@@ -82,3 +82,8 @@ No frozen-file violation was observed in the reviewed evidence.
 - The tree and blob checks compare final Git objects; they do not independently reconstruct every intermediate working-tree state.
 - This report records the audit evidence available at the time of review. It does not certify later changes or future branches.
 - Phase 0 is an audit result only; it does not grant permission to modify production code or frozen files.
+
+
+## Addendum — subsequent owner authorization
+
+This report records the Phase 0 audit and the file-freeze policy in effect at that time. On 2026-12-06, the repository owner explicitly authorized inspection and correction of the 40 previously frozen files on `test/hardening-batch01`. This later authorization does not change the historical Phase 0 findings, does not authorize file or code deletion, and does not permit changes to or merging into `main`.
