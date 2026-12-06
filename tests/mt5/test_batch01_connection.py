@@ -343,3 +343,22 @@ def test_context_manager_preserves_subclass_type(monkeypatch):
         assert isinstance(entered, SpecializedClient)
 
     assert api.shutdown_calls == 1
+
+
+def test_context_manager_propagates_cleanup_failure_without_body_exception(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client()
+
+    def shutdown_failure():
+        api.shutdown_calls += 1
+        raise RuntimeError("shutdown failure")
+
+    api.shutdown = shutdown_failure
+
+    with pytest.raises(MT5OperationError, match="shutdown failed"):
+        with client:
+            pass
+
+    assert api.shutdown_calls == 1
+    assert not client.connected
