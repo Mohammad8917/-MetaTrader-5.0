@@ -24,7 +24,7 @@ This is a targeted diagnostic sample, not a random sample. It does not classify 
 | 13 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_6` | Retry warning text removed | `SURVIVED_REQUIRES_REVIEW` | Warning assertion added |
 | 14 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_14` | Pending False becomes None | `SURVIVED_EQUIVALENT` | Lock-protected truthiness-only flag |
 | 15 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_15` | Pending remains true after successful retry | `SURVIVED_EQUIVALENT` | Connected state remains true; any later health-check failure reasserts pending, and close clears it |
-| 16 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_26` | Health-check warning loses traceback | `SURVIVED_UNTESTED_BEHAVIOR` | Exact warning-record traceback assertion added |
+| 16 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_26` | Health-check warning loses traceback | `SURVIVED_UNTESTED_BEHAVIOR` | Run #83 exposed a weak `is not None` assertion; corrected to require a truthy traceback |
 | 17 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_27` | Transient False becomes None | `SURVIVED_EQUIVALENT` | Lock-protected; normalized before exit |
 | 18 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_28` | Transient False becomes True | `SURVIVED_EQUIVALENT` | Lock-protected; normalized before exit |
 | 19 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_29` | Pending cleared to None after shutdown failure | `SURVIVED_UNTESTED_BEHAVIOR` | Follow-up reconnect regression added |
@@ -49,7 +49,14 @@ This is a targeted diagnostic sample, not a random sample. It does not classify 
 5. `ReconnectPolicy(max_attempts=1)` is valid.
 6. `AdaptiveLookback(minimum_bars == maximum_bars)` is a valid fixed-size policy.
 
-Regression tests for these cases and retry-warning observability have been added to existing tracked test modules. No production behavior was changed in this triage step.
+Regression tests for these cases and retry-warning observability have been added to existing tracked test modules. Run #83 killed 9 of the 30 sampled mutants; the remaining traceback assertion was corrected after inspection. No production behavior was changed in this triage step.
+
+### Follow-up run #83
+
+- 141 tests passed; branch-aware coverage was 97.13%.
+- Ruff production, Ruff tests/scripts, and Vulture passed.
+- Mutation: 744 killed, 281 survived, 0 unresolved outcomes, score 72.59%.
+- The new UTC, metadata-mapping, reconnect-boundary, and equal-lookback tests killed the corresponding sampled mutants. The health-check traceback mutant remained alive because Python logging stores `exc_info=False` as a non-None false value; the assertion now checks truthiness rather than only non-None.
 
 ## Interpretation and limits
 

@@ -246,7 +246,7 @@ def test_client_reconnects_when_existing_terminal_health_check_raises(monkeypatc
         if "health check raised during reconnect" in record.message
     ]
     assert len(health_records) == 1
-    assert health_records[0].exc_info is not None
+    assert health_records[0].exc_info
     assert api.shutdown_calls == 1
     assert len(api.initialize_calls) == 2
     assert client.connected
@@ -433,7 +433,7 @@ def test_client_retries_pending_shutdown_before_reinitialization(monkeypatch, ca
     assert client.connected
 
 
-def test_client_stale_shutdown_failure_remains_retryable_after_health_check_failure(
+def test_client_recovers_after_repeated_terminal_health_failures(
     monkeypatch,
 ):
     api = FakeApi()
@@ -492,7 +492,7 @@ def test_client_pending_shutdown_retry_logs_message_and_exception(
         if "MT5 shutdown retry failed before initialization" in record.message
     ]
     assert len(retry_records) == 1
-    assert retry_records[0].exc_info is not None
+    assert retry_records[0].exc_info
     assert client.connected
 
 
