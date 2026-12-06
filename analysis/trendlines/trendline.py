@@ -1,7 +1,7 @@
 """Fit a straight line through the latest two confirmed same-kind pivots."""
-
 from collections.abc import Sequence
 from dataclasses import dataclass
+from math import isfinite
 
 from analysis.swings.pivots import Pivot, PivotKind
 
@@ -19,7 +19,25 @@ class Trendline:
     def value_at(self, index: int) -> float:
         if isinstance(index, bool) or not isinstance(index, int):
             raise ValueError("index must be integer")
-        return self.slope * index + self.intercept
+        try:
+            value = self.slope * index + self.intercept
+        except OverflowError as exc:
+            raise ValueError("trendline value is outside the finite numeric range") from exc
+        if not isfinite(value):
+            raise ValueError("trendline value is outside the finite numeric range")
+        return value
+
+
+def _finite_price(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("pivot price must be finite")
+    try:
+        normalized = float(value)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise ValueError("pivot price must be finite") from exc
+    if not isfinite(normalized):
+        raise ValueError("pivot price must be finite")
+    return normalized
 
 
 def fit_trendline(pivots: Sequence[Pivot], kind: PivotKind) -> Trendline:
@@ -31,25 +49,37 @@ def fit_trendline(pivots: Sequence[Pivot], kind: PivotKind) -> Trendline:
     if any(not isinstance(pivot, Pivot) for pivot in pivots):
         raise TypeError("pivots must contain Pivot objects")
 
-    points = sorted(
-        (pivot for pivot in pivots if pivot.kind is kind),
-        key=lambda pivot: pivot.index,
-    )
+    points = []
+    for pivot in pivots:
+        if isinstance(pivot.index, bool) or not isinstance(pivot.index, int):
+            raise ValueError("pivot index must be a non-negative integer")
+        if pivot.index < 0:
+            raise ValueError("pivot index must be a non-negative integer")
+        if pivot.kind is kind:
+            points.append((pivot, _finite_price(pivot.price)))
+    points.sort(key=lambda point: point[0].index)
     if len(points) < 2:
         raise ValueError("two matching pivots required")
 
-    start, end = points[-2:]
-    if end.index <= start.index:
+    (start, start_price), (end, end_price) = points[-2:]
+    index_delta = end.index - start.index
+    if index_delta <= 0:
         raise ValueError("pivot indices must increase")
 
-    slope = (end.price - start.price) / (end.index - start.index)
-    intercept = start.price - slope * start.index
+    slope = end_price / index_delta - start_price / index_delta
+    try:
+        intercept = start_price - slope * start.index
+    except OverflowError as exc:
+        raise ValueError("trendline intercept is outside the finite numeric range") from exc
+    if not isfinite(slope) or not isfinite(intercept):
+        raise ValueError("trendline coefficients must remain finite")
+
     return Trendline(
         kind,
         start.index,
         end.index,
-        start.price,
-        end.price,
+        start_price,
+        end_price,
         slope,
         intercept,
     )
