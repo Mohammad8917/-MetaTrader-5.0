@@ -293,7 +293,6 @@ def test_client_reconnect_continues_when_stale_shutdown_raises(monkeypatch, capl
 
 
 
-
 def test_context_manager_does_not_suppress_body_exception(monkeypatch):
     api = FakeApi()
     install_api(monkeypatch, api)
