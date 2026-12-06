@@ -1,5 +1,6 @@
 """Batch 01 tests for MT5 time, timeframe, rates, ticks and validation adapters."""
 from datetime import UTC, datetime
+from fractions import Fraction
 from types import SimpleNamespace
 
 import pytest
@@ -47,6 +48,7 @@ def test_adaptive_lookback_growth_caps_and_non_growth_paths():
 def test_epoch_and_utc_conversions_and_errors():
     assert from_epoch_seconds(0) == datetime(1970, 1, 1, tzinfo=UTC)
     assert from_epoch_seconds(1767225600.5).microsecond == 500000
+    assert from_epoch_seconds(Fraction(1, 2)).microsecond == 500000
     assert to_utc(T0) == T0
     with pytest.raises(ValueError):
         from_epoch_seconds(True)
