@@ -397,7 +397,7 @@ def test_symbol_discovery_chains_vendor_symbol_iteration_failures(monkeypatch):
     assert isinstance(captured.value.__cause__, RuntimeError)
 
 
-def test_client_retries_pending_shutdown_before_reinitialization(monkeypatch):
+def test_client_retries_pending_shutdown_before_reinitialization(monkeypatch, caplog):
     api = FakeApi()
     client = MT5Client()
     install_api(monkeypatch, api)
