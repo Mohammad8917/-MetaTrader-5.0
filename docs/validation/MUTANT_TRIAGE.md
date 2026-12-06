@@ -19,9 +19,9 @@ This is a targeted diagnostic sample, not a random sample. It does not classify 
 | 8 | `core.contracts.x__utc_datetime__mutmut_8` | Awareness error text becomes None | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
 | 9 | `core.contracts.x__utc_datetime__mutmut_9` | `astimezone(UTC)` becomes local timezone | `KILLED IN RUN #84` | Added non-UTC-host regression |
 | 10 | `core.contracts.x__utc_datetime__mutmut_10` | UTC-range error text becomes None | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
-| 11 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_4` | Retry warning message removed | `SURVIVED_REQUIRES_REVIEW` | Warning assertion added |
+| 11 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_4` | Retry warning message removed | `KILLED IN RUN #84` | Warning assertion added |
 | 12 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_5` | Retry traceback removed | `KILLED IN RUN #84` | `exc_info` assertion added |
-| 13 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_6` | Retry warning text removed | `SURVIVED_REQUIRES_REVIEW` | Warning assertion added |
+| 13 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_6` | Retry warning text removed | `KILLED IN RUN #84` | Warning assertion added |
 | 14 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_14` | Pending False becomes None | `SURVIVED_EQUIVALENT` | Lock-protected truthiness-only flag |
 | 15 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_15` | Pending remains true after successful retry | `SURVIVED_EQUIVALENT` | Connected state remains true; any later health-check failure reasserts pending, and close clears it |
 | 16 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_26` | Health-check warning loses traceback | `KILLED IN RUN #84` | Run #83 exposed a weak `is not None` assertion; corrected to require a truthy traceback |
