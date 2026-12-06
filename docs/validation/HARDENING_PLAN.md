@@ -122,6 +122,7 @@ Interpretation safeguards:
 
 - A focused, isolated validation harness completed with **12 passed** (this harness predates the latest overflow-hardening edits and does not validate those edits).
 - The latest numeric-overflow, adaptive-lookback, and UTC-boundary hardening changes and regression tests are committed, but have **not yet been executed** in the full repository test environment.
+- The additional analysis-layer numeric safeguards (clustering, equal levels, zones, SMA/EMA/RSI, ATR, and trendlines), symbol-adapter exception-boundary changes, and their new regression tests are also committed but **have not yet been executed** in the repository test environment.
 - The full repository pytest suite, the current KIT Ruff run, and the current KIT coverage run have **not yet been executed against this branch**.
 - GitHub Actions reported no push-triggered workflow run for the reviewed head.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
