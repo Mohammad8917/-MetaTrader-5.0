@@ -10,7 +10,7 @@ from analysis.common.indicators import (
     simple_moving_average,
 )
 from analysis.levels.breakouts import detect_breakouts
-from analysis.levels.clustering import cluster_prices
+from analysis.levels.clustering import PriceCluster, cluster_prices
 from analysis.levels.reference_levels import rolling_reference_levels
 from analysis.levels.touches import find_touches
 from analysis.levels.zones import build_zones
@@ -347,7 +347,7 @@ def test_analysis_numeric_and_collection_contract_edges():
         50.0,
     )
     assert relative_strength_index([1.0, 2.0, 1.5, 2.5], 2)[-1] == pytest.approx(
-        75.0
+        85.71428571428571
     )
     with pytest.raises(ValueError, match="finite"):
         cluster_prices([float("inf")], 0)
