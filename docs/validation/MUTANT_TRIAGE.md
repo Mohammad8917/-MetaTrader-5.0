@@ -15,16 +15,16 @@ This is a targeted diagnostic sample, not a random sample. It does not classify 
 | 4 | `core.contracts.x__non_negative_integer__mutmut_6` | Error text becomes None | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
 | 5 | `core.contracts.x__utc_datetime__mutmut_2` | Type error text becomes None | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
 | 6 | `core.contracts.x__utc_datetime__mutmut_4` | Offset error text becomes None | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
-| 7 | `core.contracts.x__utc_datetime__mutmut_5` | timezone `or` becomes `and` | `SURVIVED_UNTESTED_BEHAVIOR` | Added tzinfo/None-offset regression |
+| 7 | `core.contracts.x__utc_datetime__mutmut_5` | timezone `or` becomes `and` | `KILLED IN RUN #84` | Added tzinfo/None-offset regression |
 | 8 | `core.contracts.x__utc_datetime__mutmut_8` | Awareness error text becomes None | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
-| 9 | `core.contracts.x__utc_datetime__mutmut_9` | `astimezone(UTC)` becomes local timezone | `SURVIVED_UNTESTED_BEHAVIOR` | Added non-UTC-host regression |
+| 9 | `core.contracts.x__utc_datetime__mutmut_9` | `astimezone(UTC)` becomes local timezone | `KILLED IN RUN #84` | Added non-UTC-host regression |
 | 10 | `core.contracts.x__utc_datetime__mutmut_10` | UTC-range error text becomes None | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
 | 11 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_4` | Retry warning message removed | `SURVIVED_REQUIRES_REVIEW` | Warning assertion added |
-| 12 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_5` | Retry traceback removed | `SURVIVED_UNTESTED_BEHAVIOR` | `exc_info` assertion added |
+| 12 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_5` | Retry traceback removed | `KILLED IN RUN #84` | `exc_info` assertion added |
 | 13 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_6` | Retry warning text removed | `SURVIVED_REQUIRES_REVIEW` | Warning assertion added |
 | 14 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_14` | Pending False becomes None | `SURVIVED_EQUIVALENT` | Lock-protected truthiness-only flag |
 | 15 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_15` | Pending remains true after successful retry | `SURVIVED_EQUIVALENT` | Connected state remains true; any later health-check failure reasserts pending, and close clears it |
-| 16 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_26` | Health-check warning loses traceback | `SURVIVED_UNTESTED_BEHAVIOR` | Run #83 exposed a weak `is not None` assertion; corrected to require a truthy traceback |
+| 16 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_26` | Health-check warning loses traceback | `KILLED IN RUN #84` | Run #83 exposed a weak `is not None` assertion; corrected to require a truthy traceback |
 | 17 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_27` | Transient False becomes None | `SURVIVED_EQUIVALENT` | Lock-protected; normalized before exit |
 | 18 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_28` | Transient False becomes True | `SURVIVED_EQUIVALENT` | Lock-protected; normalized before exit |
 | 19 | `mt5.connection.client.xǁMT5Clientǁconnect__mutmut_29` | Pending cleared to None after shutdown failure | `SURVIVED_UNTESTED_BEHAVIOR` | Follow-up reconnect regression added |
@@ -33,11 +33,11 @@ This is a targeted diagnostic sample, not a random sample. It does not classify 
 | 22 | `mt5.symbol_metadata.discovery.xǁSymbolDiscoveryǁdiscover__mutmut_5` | Empty-symbol error text altered | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
 | 23 | `mt5.symbol_metadata.discovery.xǁSymbolDiscoveryǁdiscover__mutmut_6` | Error capitalization changed | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
 | 24 | `mt5.symbol_metadata.discovery.xǁSymbolDiscoveryǁdiscover__mutmut_7` | Error capitalization changed | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
-| 25 | `mt5.symbol_metadata.discovery.xǁSymbolDiscoveryǁdiscover__mutmut_27` | Omits `trade_tick_size` | `SURVIVED_UNTESTED_BEHAVIOR` | Full metadata assertions added |
+| 25 | `mt5.symbol_metadata.discovery.xǁSymbolDiscoveryǁdiscover__mutmut_27` | Omits `trade_tick_size` | `KILLED IN RUN #84` | Full metadata assertions added |
 | 26 | `mt5.connection.reconnect.xǁReconnectPolicyǁ__post_init____mutmut_3` | Error text becomes None | `SURVIVED_REQUIRES_REVIEW` | Diagnostic text observable |
-| 27 | `mt5.connection.reconnect.xǁReconnectPolicyǁ__post_init____mutmut_6` | Rejects one attempt | `SURVIVED_UNTESTED_BEHAVIOR` | Valid single-attempt test added |
-| 28 | `mt5.connection.reconnect.xǁReconnectPolicyǁ__post_init____mutmut_7` | Rejects one attempt | `SURVIVED_UNTESTED_BEHAVIOR` | Same boundary test as #27 |
-| 29 | `mt5.market_data.adaptive_lookback.xǁAdaptiveLookbackǁ__post_init____mutmut_16` | Rejects equal bounds | `SURVIVED_UNTESTED_BEHAVIOR` | Fixed-size policy test added |
+| 27 | `mt5.connection.reconnect.xǁReconnectPolicyǁ__post_init____mutmut_6` | Rejects one attempt | `KILLED IN RUN #84` | Valid single-attempt test added |
+| 28 | `mt5.connection.reconnect.xǁReconnectPolicyǁ__post_init____mutmut_7` | Rejects one attempt | `KILLED IN RUN #84` | Same boundary test as #27 |
+| 29 | `mt5.market_data.adaptive_lookback.xǁAdaptiveLookbackǁ__post_init____mutmut_16` | Rejects equal bounds | `KILLED IN RUN #84` | Fixed-size policy test added |
 | 30 | `mt5.market_data.adaptive_lookback.xǁAdaptiveLookbackǁ__post_init____mutmut_21` | Boolean type guard `or` becomes `and` | `SURVIVED_EQUIVALENT` | Booleans still fail the subsequent greater-than-one validation |
 
 ## Distinct gaps identified
@@ -49,18 +49,25 @@ This is a targeted diagnostic sample, not a random sample. It does not classify 
 5. `ReconnectPolicy(max_attempts=1)` is valid.
 6. `AdaptiveLookback(minimum_bars == maximum_bars)` is a valid fixed-size policy.
 
-Regression tests for these cases and retry-warning observability have been added to existing tracked test modules. Run #83 killed 9 of the 30 sampled mutants; the remaining traceback assertion was corrected after inspection. No production behavior was changed in this triage step.
+Regression tests for these cases and retry-warning observability have been added to existing tracked test modules. Run #84 killed 10 of the 30 sampled mutants; 7 additional survivors in the sample were classified as equivalent after review. No production behavior was changed in this triage step.
 
 ### Follow-up run #83
 
 - 141 tests passed; branch-aware coverage was 97.13%.
 - Ruff production, Ruff tests/scripts, and Vulture passed.
-- Mutation: 744 killed, 281 survived, 0 unresolved outcomes, score 72.59%.
-- The new UTC, metadata-mapping, reconnect-boundary, and equal-lookback tests killed the corresponding sampled mutants. The health-check traceback mutant remained alive because Python logging stores `exc_info=False` as a non-None false value; the assertion now checks truthiness rather than only non-None.
+- Mutation: 744 killed, 281 survived, score 72.59%.
+
+### Follow-up run #84
+
+- 141 tests passed; branch-aware coverage was 97.13%.
+- Ruff production, Ruff tests/scripts, and Vulture passed.
+- Mutation: 746 killed, 279 survived, 0 timeout, 0 no-tests, 0 suspicious, 0 segfault, 0 skipped; score 72.78%.
+- The 10 sampled mutants killed by the new regression tests are #7, #9, #11, #12, #13, #16, #25, #27, #28, and #29. The 20 sampled survivors consist of 13 diagnostic-message mutants requiring review and 7 behaviorally equivalent internal-state/type mutants.
+- The other 259 survivors outside this sample remain unreviewed; no equivalence claim is made.
 
 ## Interpretation and limits
 
 - `SURVIVED_EQUIVALENT` is used only for changes that remain internal/lock-protected or are rejected by a later invariant before affecting the public result.
 - `SURVIVED_REQUIRES_REVIEW` is not a claim of equivalence; error text and traceback visibility are observable diagnostics.
 - `SURVIVED_UNTESTED_BEHAVIOR` identifies missing assertions. The next mutation run must confirm whether the added tests kill those mutants.
-- The other 289 survivors remain unreviewed and must not be described as equivalent.
+- The other 259 survivors outside the sample remain unreviewed and must not be described as equivalent.
