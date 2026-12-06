@@ -301,3 +301,34 @@ def test_pivot_contract_rejects_invalid_indices_kind_and_prices():
             Pivot(1, 2, None, price, PivotKind.HIGH)
     with pytest.raises(TypeError, match="sequence"):
         detect_pivots(iter(candles([(1, 2, 0, 1)])), 1, 1)
+
+
+def test_breakouts_and_reference_levels_reject_non_sequence_inputs():
+    zone = build_zones(cluster_prices([10], 0))[0]
+    with pytest.raises(TypeError, match="candles must be a sequence"):
+        detect_breakouts(iter(candles([(9, 10, 8, 9)])), [zone])
+    with pytest.raises(TypeError, match="zones must be a sequence"):
+        detect_breakouts(candles([(9, 10, 8, 9)]), iter([zone]))
+    with pytest.raises(TypeError, match="candles must be a sequence"):
+        rolling_reference_levels(iter(candles([(9, 10, 8, 9)])), 1)
+
+
+def test_liquidity_sweeps_reject_invalid_sequences_and_unrepresentable_overshoot():
+    level = EqualLevel(PivotKind.HIGH, 0.0, (1, 2), 0.0)
+    with pytest.raises(TypeError, match="candles must be a sequence"):
+        detect_liquidity_sweeps(iter(candles([(1, 2, -1, -0.5)])), [level])
+    with pytest.raises(TypeError, match="levels must be a sequence"):
+        detect_liquidity_sweeps(candles([(1, 2, -1, -0.5)]), iter([level]))
+
+    extreme_candles = (
+        Candle(datetime(2026, 1, 1, tzinfo=UTC), 0, 1e308, -1e308, -1),
+    )
+    extreme_level = EqualLevel(PivotKind.HIGH, -1e308, (1, 2), 0.0)
+    with pytest.raises(ValueError, match="overshoot must remain finite"):
+        detect_liquidity_sweeps(extreme_candles, [extreme_level])
+
+    with pytest.raises(ValueError, match="price must be finite"):
+        detect_liquidity_sweeps(
+            candles([(1, 2, 0, 1)]),
+            [EqualLevel(PivotKind.HIGH, float("nan"), (1, 2), 0.0)],
+        )
