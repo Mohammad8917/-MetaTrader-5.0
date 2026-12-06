@@ -62,5 +62,7 @@ def candle_from_mt5(record: Any) -> Candle:
 def candles_from_mt5(records: Iterable[Any]) -> tuple[Candle, ...]:
     try:
         return tuple(candle_from_mt5(record) for record in records)
-    except (OSError, RuntimeError, TypeError) as exc:
+    except DataValidationError:
+        raise
+    except (OSError, OverflowError, RuntimeError, TypeError, ValueError) as exc:
         raise DataValidationError("MT5 candle records must be iterable") from exc
