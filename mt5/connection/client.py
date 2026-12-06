@@ -124,9 +124,11 @@ class MT5Client:
                 initialized = api.initialize(**kwargs)
             except Exception as exc:
                 self._connected = False
+                self._shutdown_pending = True
                 raise MT5UnavailableError("MT5 initialization raised an exception") from exc
             if not initialized:
                 self._connected = False
+                self._shutdown_pending = True
                 raise MT5UnavailableError(f"MT5 initialize failed: {self._last_error(api)}")
             self._connected = True
 
