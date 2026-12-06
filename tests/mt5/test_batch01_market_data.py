@@ -199,12 +199,25 @@ def test_market_data_adapters_chain_vendor_record_access_failures():
     assert isinstance(tick_error.value.__cause__, OSError)
 
 
-@pytest.mark.parametrize("adapter", [candles_from_mt5, ticks_from_mt5])
-def test_market_data_collection_adapters_chain_vendor_iteration_failures(adapter):
+@pytest.mark.parametrize(
+    ("adapter", "failure_type"),
+    [
+        (candles_from_mt5, RuntimeError),
+        (candles_from_mt5, ValueError),
+        (candles_from_mt5, OverflowError),
+        (ticks_from_mt5, RuntimeError),
+        (ticks_from_mt5, ValueError),
+        (ticks_from_mt5, OverflowError),
+    ],
+)
+def test_market_data_collection_adapters_chain_vendor_iteration_failures(
+    adapter,
+    failure_type,
+):
     class BrokenRecords:
         def __iter__(self):
-            raise RuntimeError("vendor iterator failed")
+            raise failure_type("vendor iterator failed")
 
     with pytest.raises(DataValidationError, match="must be iterable") as captured:
         adapter(BrokenRecords())
-    assert isinstance(captured.value.__cause__, RuntimeError)
+    assert isinstance(captured.value.__cause__, failure_type)
