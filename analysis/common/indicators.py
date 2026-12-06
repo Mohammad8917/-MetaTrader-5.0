@@ -36,8 +36,24 @@ def simple_moving_average(
     _period(period)
     data = _data(values)
     output: list[float | None] = [None] * len(data)
-    for index in range(period - 1, len(data)):
-        output[index] = _mean(data[index - period + 1 : index + 1])
+    if len(data) < period:
+        return tuple(output)
+    value = _mean(data[:period])
+    output[period - 1] = value
+    for index in range(period, len(data)):
+        if period == 1:
+            value = data[index]
+        else:
+            value = fsum(
+                (
+                    value,
+                    data[index] / period,
+                    -data[index - period] / period,
+                )
+            )
+        if not isfinite(value):
+            raise ValueError("SMA calculation exceeded the finite numeric range")
+        output[index] = value
     return tuple(output)
 
 
