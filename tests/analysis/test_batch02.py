@@ -436,3 +436,12 @@ def test_trendline_rejects_non_sequence_inputs():
         fit_trendline(iter(()), PivotKind.HIGH)
     with pytest.raises(TypeError, match="Pivot objects"):
         fit_trendline([object()], PivotKind.HIGH)
+
+
+def test_trend_classifier_rejects_out_of_order_confirmation_indices():
+    pivots = (
+        Pivot(3, 5, None, 12, PivotKind.HIGH),
+        Pivot(1, 2, None, 10, PivotKind.HIGH),
+    )
+    with pytest.raises(ValueError, match="ordered by confirmation index"):
+        classify_trend(pivots)
