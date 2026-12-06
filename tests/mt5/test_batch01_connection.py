@@ -358,7 +358,7 @@ def test_context_manager_propagates_cleanup_failure_without_body_exception(monke
 
     with pytest.raises(MT5OperationError, match="shutdown failed"):
         with client:
-            pass
+            assert client.connected
 
     assert api.shutdown_calls == 1
     assert not client.connected
