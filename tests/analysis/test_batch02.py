@@ -150,7 +150,7 @@ def test_breakout_non_crossing_paths_at_both_zone_boundaries():
 
 def test_touch_detection_empty_no_contact_and_tolerance_boundary():
     assert find_touches([],10,0)==()
-    cs=candles([(11,12,10.5,11.5)])
+    cs=candles([(11,12,11,11.5)])
     assert find_touches(cs,10,0.5)==()
     touches=find_touches(cs,10,1)
     assert len(touches)==1 and touches[0].distance==1.0
