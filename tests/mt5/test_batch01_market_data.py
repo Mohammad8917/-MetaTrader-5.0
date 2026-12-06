@@ -1,5 +1,5 @@
 """Batch 01 tests for MT5 time, timeframe, rates, ticks and validation adapters."""
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from fractions import Fraction
 from types import SimpleNamespace
 
@@ -67,7 +67,6 @@ def test_epoch_and_utc_conversions_and_errors():
         to_utc("2026-01-01")
     with pytest.raises(ValueError):
         to_utc(datetime(2026, 1, 1))
-    from datetime import timedelta, timezone
     unrepresentable = datetime.min.replace(tzinfo=timezone(timedelta(hours=1)))
     with pytest.raises(ValueError):
         to_utc(unrepresentable)
