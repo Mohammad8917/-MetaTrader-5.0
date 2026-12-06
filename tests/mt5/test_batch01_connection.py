@@ -232,8 +232,7 @@ def test_client_reconnects_when_existing_terminal_health_check_raises(monkeypatc
         raise RuntimeError("terminal info failed")
 
     api.terminal_info = terminal_failure
-    with caplog.at_level("WARNING", logger="mt5.connection.client"):
-        client.connect()
+    client.connect()
 
     assert "health check raised during reconnect" in caplog.text
     assert any(record.exc_info is not None for record in caplog.records)
@@ -399,7 +398,7 @@ def test_symbol_discovery_chains_vendor_symbol_iteration_failures(monkeypatch):
     assert isinstance(captured.value.__cause__, RuntimeError)
 
 
-def test_client_retries_pending_shutdown_before_reinitialization(monkeypatch, caplog):
+def test_client_retries_pending_shutdown_before_reinitialization(monkeypatch):
     api = FakeApi()
     client = MT5Client()
     install_api(monkeypatch, api)
