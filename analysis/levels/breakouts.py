@@ -3,8 +3,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from core.contracts import Candle
 from analysis.levels.zones import PriceZone
+from core.contracts import Candle
 
 
 @dataclass(frozen=True, slots=True)
