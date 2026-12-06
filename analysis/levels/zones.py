@@ -33,12 +33,19 @@ def build_zones(
 
     zones = []
     for cluster in clusters:
-        lower = cluster.lower - padding_value
-        upper = cluster.upper + padding_value
-        center = cluster.lower / 2 + cluster.upper / 2
+        try:
+            lower_price = float(cluster.lower)
+            upper_price = float(cluster.upper)
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError("cluster bounds must be finite numbers") from exc
+        if not isfinite(lower_price) or not isfinite(upper_price):
+            raise ValueError("cluster bounds must be finite")
+        if lower_price > upper_price:
+            raise ValueError("cluster lower bound cannot exceed upper bound")
+        lower = lower_price - padding_value
+        upper = upper_price + padding_value
+        center = lower_price / 2 + upper_price / 2
         if not all(isfinite(value) for value in (lower, upper, center)):
             raise ValueError("price-zone bounds must remain finite")
-        zones.append(
-            PriceZone(lower, upper, center, len(cluster.members))
-        )
+        zones.append(PriceZone(lower, upper, center, len(cluster.members)))
     return tuple(zones)
