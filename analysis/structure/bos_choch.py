@@ -33,6 +33,10 @@ def detect_structure_breaks(
     if not isinstance(initial_trend, Trend):
         raise ValueError("initial_trend must be Trend")
 
+    if not isinstance(candles, Sequence):
+        raise TypeError("candles must be a sequence of Candle objects")
+    if not isinstance(pivots, Sequence):
+        raise TypeError("pivots must be a sequence of Pivot objects")
     if any(not isinstance(candle, Candle) for candle in candles):
         raise TypeError("candles must contain Candle objects")
     if any(not isinstance(pivot, Pivot) for pivot in pivots):
