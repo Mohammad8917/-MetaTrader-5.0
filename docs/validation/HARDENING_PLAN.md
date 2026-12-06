@@ -106,7 +106,7 @@ Interpretation safeguards:
 
 ### Validation status
 
-- A focused, isolated validation harness completed with **10 passed**.
+- A focused, isolated validation harness completed with **12 passed**.
 - The full repository pytest suite, the current KIT Ruff run, and the current KIT coverage run have **not yet been executed against this branch**.
 - GitHub Actions reported no push-triggered workflow run for the reviewed head.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
