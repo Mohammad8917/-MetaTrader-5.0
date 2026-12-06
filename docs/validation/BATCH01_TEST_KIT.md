@@ -14,6 +14,7 @@ included to detect cross-batch regressions.
 - `tests/mt5/test_batch01_market_data.py`
 - `tests/mt5/test_batch01_connection.py`
 - `tests/scripts/test_batch01_probe.py`
+- `tests/analysis/test_batch02.py` (existing regression suite; not part of the four new Batch 01 test files)
 
 ## Local verification
 
