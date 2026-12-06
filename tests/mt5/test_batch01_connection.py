@@ -296,9 +296,37 @@ def test_client_reconnect_continues_when_stale_shutdown_raises(monkeypatch, capl
 def test_context_manager_does_not_suppress_body_exception(monkeypatch):
     api = FakeApi()
     install_api(monkeypatch, api)
+    client = MT5Client()
 
     with pytest.raises(RuntimeError, match="body failure"):
-        with MT5Client():
+        with client:
             raise RuntimeError("body failure")
 
     assert api.shutdown_calls == 1
+    assert not client.connected
+
+
+def test_context_manager_preserves_body_exception_when_shutdown_fails(
+    monkeypatch,
+    caplog,
+):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client()
+
+    def shutdown_failure():
+        api.shutdown_calls += 1
+        raise RuntimeError("shutdown failure")
+
+    api.shutdown = shutdown_failure
+
+    with caplog.at_level("ERROR", logger="mt5.connection.client"):
+        with pytest.raises(RuntimeError, match="body failure") as captured:
+            with client:
+                raise RuntimeError("body failure")
+
+    assert isinstance(captured.value.__cause__, MT5OperationError)
+    assert "preserving the original exception" in caplog.text
+    assert any(record.exc_info is not None for record in caplog.records)
+    assert api.shutdown_calls == 1
+    assert not client.connected
