@@ -131,8 +131,8 @@ Interpretation safeguards:
 ### Validation status
 
 - A focused, isolated validation harness completed with **12 passed** (this harness predates the latest overflow-hardening edits and does not validate those edits).
-- GitHub Actions run **#64** completed successfully on commit `c12594e8`: **135 passed**, branch-aware coverage **97.02%**, above the unchanged 95% threshold. The run is available at [GitHub Actions run #64](https://github.com/Mohammad8917/-MetaTrader-5.0/actions/runs/47638862605).
-- The configured CI selection covers the listed core, MT5, probe, and analysis regression files; it is not a claim that every repository test has been run.
+- GitHub Actions run **#65** completed successfully on the current code state: **135 passed**, branch-aware coverage **97.02%**, above the unchanged 95% threshold. The run is available at [GitHub Actions run #65](https://github.com/Mohammad8917/-MetaTrader-5.0/actions/runs/47638910170).
+- The workflow executed all five tracked pytest modules currently present under `tests/` (core, MT5 market data, MT5 connection, probe, and analysis regression tests).
 - Ruff has **not** been run against the current branch. The current KIT Ruff result remains pending.
 - The repository tree contains **40 production Python files** in the designated code scope; the test files are additional and were not counted as production files.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
