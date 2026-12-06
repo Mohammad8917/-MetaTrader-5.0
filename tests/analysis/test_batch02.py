@@ -236,6 +236,11 @@ def test_equal_levels_reject_non_finite_inputs_and_use_stable_mean():
 
 def test_indicators_handle_large_finite_values_without_intermediate_overflow():
     assert simple_moving_average([1e308, 1e308], 2) == (None, 1e308)
+    assert simple_moving_average([1e308, 1e308, -1e308], 2) == (
+        None,
+        1e308,
+        0.0,
+    )
     assert exponential_moving_average([1e308, 1e308], 2) == (None, 1e308)
     assert relative_strength_index([-1e308, 1e308, -1e308], 1) == (
         None,
