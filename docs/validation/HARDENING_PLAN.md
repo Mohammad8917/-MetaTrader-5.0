@@ -116,6 +116,7 @@ Interpretation safeguards:
 - Hardened SMA/EMA/RSI numeric input conversion and intermediate calculations. SMA retains linear-time rolling updates; RSI normalizes its input scale before differencing to avoid overflow on large finite values.
 - Hardened ATR true-range and Wilder smoothing arithmetic so unrepresentable ranges fail explicitly rather than returning infinity.
 - Hardened trendline fitting and evaluation to reject non-finite coefficients and values caused by arithmetic overflow.
+- Hardened the `Pivot` value object with non-negative index, strictly later confirmation-index, enum-kind, and finite-price contracts; pivot detection now rejects one-shot/non-sequence candle inputs before indexing.
 - Hardened symbol metadata adapters to translate expected vendor record-access and iteration failures into domain exceptions while preserving the original exception as the cause; regression tests cover both property-access and iterator failures.
 
 ### Validation status
