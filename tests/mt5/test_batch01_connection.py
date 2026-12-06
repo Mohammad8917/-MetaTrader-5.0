@@ -330,3 +330,16 @@ def test_context_manager_preserves_body_exception_when_shutdown_fails(
     assert any(record.exc_info is not None for record in caplog.records)
     assert api.shutdown_calls == 1
     assert not client.connected
+
+
+def test_context_manager_preserves_subclass_type(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+
+    class SpecializedClient(MT5Client):
+        pass
+
+    with SpecializedClient() as entered:
+        assert isinstance(entered, SpecializedClient)
+
+    assert api.shutdown_calls == 1
