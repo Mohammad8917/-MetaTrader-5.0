@@ -164,3 +164,12 @@ def test_trendline_rejects_duplicate_pivot_indices():
     with pytest.raises(ValueError,match="indices must increase"):
         fit_trendline(duplicate_indices,PivotKind.HIGH)
 
+def test_breakouts_accept_single_candle_without_comparisons():
+    zone=build_zones(cluster_prices([10],0))[0]
+    assert detect_breakouts(candles([(9,10,8,9)]),[zone])==()
+
+
+def test_touch_detection_rejects_non_candle_records():
+    with pytest.raises(TypeError,match="candles must contain Candle"):
+        find_touches([object()],10,0)
+
