@@ -169,7 +169,7 @@ def test_touch_detection_empty_no_contact_and_tolerance_boundary():
         find_touches(cs,float("nan"),0)
     with pytest.raises(ValueError,match="tolerance must be finite"):
         find_touches(cs,10,float("inf"))
-    with pytest.raises(TypeError,match="tolerance must be a real number"):
+    with pytest.raises(ValueError,match="tolerance must be numeric"):
         find_touches(cs,10,"1")
 
 
