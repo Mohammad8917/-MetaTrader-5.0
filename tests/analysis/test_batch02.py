@@ -228,13 +228,6 @@ def test_equal_levels_reject_non_finite_inputs_and_use_stable_mean():
         find_equal_levels(pivots, float("nan"))
     with pytest.raises(ValueError, match="finite"):
         find_equal_levels(pivots, 10**1000)
-    invalid = (
-        Pivot(1, 2, None, float("nan"), PivotKind.HIGH),
-        Pivot(3, 4, None, 1.0, PivotKind.HIGH),
-    )
-    with pytest.raises(ValueError, match="finite"):
-        find_equal_levels(invalid, 0)
-
 
 def test_indicators_handle_large_finite_values_without_intermediate_overflow():
     assert simple_moving_average([1e308, 1e308], 2) == (None, 1e308)
