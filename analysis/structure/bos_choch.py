@@ -1,37 +1,88 @@
 """Close-confirmed BOS/CHOCH against previously confirmed pivots."""
+
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
-from collections.abc import Sequence
-from core.contracts import Candle
+
 from analysis.swings.pivots import Pivot, PivotKind
 from analysis.structure.trend import Trend
+from core.contracts import Candle
+
 
 class BreakKind(StrEnum):
-    BOS="bos"
-    CHOCH="choch"
+    BOS = "bos"
+    CHOCH = "choch"
 
-@dataclass(frozen=True,slots=True)
+
+@dataclass(frozen=True, slots=True)
 class StructureBreak:
-    index:int
-    timestamp:object
-    direction:str
-    kind:BreakKind
-    level:float
-    pivot_index:int
+    index: int
+    timestamp: object
+    direction: str
+    kind: BreakKind
+    level: float
+    pivot_index: int
 
-def detect_structure_breaks(candles:Sequence[Candle],pivots:Sequence[Pivot],initial_trend:Trend=Trend.UNKNOWN)->tuple[StructureBreak,...]:
-    if not isinstance(initial_trend,Trend): raise ValueError("initial_trend must be Trend")
-    if any(not isinstance(c,Candle) for c in candles) or any(not isinstance(p,Pivot) for p in pivots): raise TypeError("invalid input")
-    bias=initial_trend; used=set(); out=[]
-    for i,c in enumerate(candles):
-        ready=[p for p in pivots if p.confirmation_index<i and (p.index,p.kind) not in used]
-        hi=[p for p in ready if p.kind is PivotKind.HIGH and c.close>p.price]
-        lo=[p for p in ready if p.kind is PivotKind.LOW and c.close<p.price]
-        choices=[]
-        if hi: choices.append(("bullish",max(hi,key=lambda p:p.price)))
-        if lo: choices.append(("bearish",min(lo,key=lambda p:p.price)))
-        for d,p in choices:
-            change=(bias is Trend.BEARISH and d=="bullish") or (bias is Trend.BULLISH and d=="bearish")
-            out.append(StructureBreak(i,c.timestamp,d,BreakKind.CHOCH if change else BreakKind.BOS,p.price,p.index))
-            used.add((p.index,p.kind)); bias=Trend.BULLISH if d=="bullish" else Trend.BEARISH
-    return tuple(out)
+
+def detect_structure_breaks(
+    candles: Sequence[Candle],
+    pivots: Sequence[Pivot],
+    initial_trend: Trend = Trend.UNKNOWN,
+) -> tuple[StructureBreak, ...]:
+    """Detect close-confirmed breaks of pivots confirmed before each candle."""
+    if not isinstance(initial_trend, Trend):
+        raise TypeError("initial_trend must be a Trend")
+
+    if any(not isinstance(candle, Candle) for candle in candles):
+        raise TypeError("candles must contain Candle objects")
+    if any(not isinstance(pivot, Pivot) for pivot in pivots):
+        raise TypeError("pivots must contain Pivot objects")
+
+    bias = initial_trend
+    used: set[tuple[int, PivotKind]] = set()
+    events: list[StructureBreak] = []
+
+    for index, candle in enumerate(candles):
+        ready = [
+            pivot
+            for pivot in pivots
+            if pivot.confirmation_index < index
+            and (pivot.index, pivot.kind) not in used
+        ]
+        broken_highs = [
+            pivot
+            for pivot in ready
+            if pivot.kind is PivotKind.HIGH and candle.close > pivot.price
+        ]
+        broken_lows = [
+            pivot
+            for pivot in ready
+            if pivot.kind is PivotKind.LOW and candle.close < pivot.price
+        ]
+
+        choices: list[tuple[str, Pivot]] = []
+        if broken_highs:
+            choices.append(("bullish", max(broken_highs, key=lambda pivot: pivot.price)))
+        if broken_lows:
+            choices.append(("bearish", min(broken_lows, key=lambda pivot: pivot.price)))
+
+        for direction, pivot in choices:
+            trend_changed = (
+                bias is Trend.BEARISH and direction == "bullish"
+            ) or (
+                bias is Trend.BULLISH and direction == "bearish"
+            )
+            events.append(
+                StructureBreak(
+                    index=index,
+                    timestamp=candle.timestamp,
+                    direction=direction,
+                    kind=BreakKind.CHOCH if trend_changed else BreakKind.BOS,
+                    level=pivot.price,
+                    pivot_index=pivot.index,
+                )
+            )
+            used.add((pivot.index, pivot.kind))
+            bias = Trend.BULLISH if direction == "bullish" else Trend.BEARISH
+
+    return tuple(events)
