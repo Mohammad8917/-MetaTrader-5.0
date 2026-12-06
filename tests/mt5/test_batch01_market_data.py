@@ -176,3 +176,36 @@ def test_tick_mapping_reads_object_attributes_and_optional_defaults():
     fallback = tick_from_mt5(seconds)
     assert fallback.timestamp == T0
     assert fallback.last == 0.0 and fallback.volume == 0.0
+
+
+def test_market_data_adapters_chain_vendor_record_access_failures():
+    class BrokenCandleRecord:
+        def __getitem__(self, key):
+            if key == "open":
+                raise RuntimeError("vendor candle accessor failed")
+            return RATE[key]
+
+    with pytest.raises(DataValidationError, match="invalid field values") as candle_error:
+        candle_from_mt5(BrokenCandleRecord())
+    assert isinstance(candle_error.value.__cause__, RuntimeError)
+
+    class BrokenTickRecord:
+        def __getitem__(self, key):
+            if key == "bid":
+                raise OSError("vendor tick accessor failed")
+            return {"time": 1767225600, "ask": 1.2}[key]
+
+    with pytest.raises(DataValidationError, match="invalid field values") as tick_error:
+        tick_from_mt5(BrokenTickRecord())
+    assert isinstance(tick_error.value.__cause__, OSError)
+
+
+@pytest.mark.parametrize("adapter", [candles_from_mt5, ticks_from_mt5])
+def test_market_data_collection_adapters_chain_vendor_iteration_failures(adapter):
+    class BrokenRecords:
+        def __iter__(self):
+            raise RuntimeError("vendor iterator failed")
+
+    with pytest.raises(DataValidationError, match="must be iterable") as captured:
+        adapter(BrokenRecords())
+    assert isinstance(captured.value.__cause__, RuntimeError)
