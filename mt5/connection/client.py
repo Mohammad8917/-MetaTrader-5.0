@@ -10,7 +10,7 @@ from __future__ import annotations
 import importlib
 import logging
 from threading import RLock
-from types import ModuleType
+from types import ModuleType, TracebackType
 from typing import Any, Literal
 
 from core.errors import MT5OperationError, MT5UnavailableError
@@ -164,6 +164,25 @@ class MT5Client:
         self.connect()
         return self
 
-    def __exit__(self, exc_type: Any, exc: Any, traceback: Any) -> Literal[False]:
-        self.close()
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        try:
+            self.close()
+        except MT5OperationError as cleanup_error:
+            if exc is None:
+                raise
+            _LOGGER.error(
+                "MT5 shutdown failed while leaving a context with an active exception; "
+                "preserving the original exception",
+                exc_info=(
+                    type(cleanup_error),
+                    cleanup_error,
+                    cleanup_error.__traceback__,
+                ),
+            )
+            raise exc from cleanup_error
         return False
