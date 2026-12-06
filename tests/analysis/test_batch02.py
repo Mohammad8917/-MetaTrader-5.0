@@ -323,7 +323,7 @@ def test_liquidity_sweeps_reject_invalid_sequences_and_unrepresentable_overshoot
     extreme_candles = (
         Candle(datetime(2026, 1, 1, tzinfo=UTC), 0, 1e308, -1e308, -1),
     )
-    extreme_level = EqualLevel(PivotKind.HIGH, -1e308, (1, 2), 0.0)
+    extreme_level = EqualLevel(PivotKind.HIGH, -9e307, (1, 2), 0.0)
     with pytest.raises(ValueError, match="overshoot must remain finite"):
         detect_liquidity_sweeps(extreme_candles, [extreme_level])
 
