@@ -9,7 +9,7 @@
 | Phase | Subject | Status |
 |---|---|---|
 | 0 | Historical commit / merge / frozen-file audit | **PASS** |
-| 1 | Vulture and dead-code inventory | PENDING |
+| 1 | Vulture and dead-code inventory | IN PROGRESS |
 | 2 | Targeted source hardening and regression-test reinforcement | **IN PROGRESS** |
 | 3 | To be defined and approved before execution | PENDING |
 | 4 | To be defined and approved before execution | PENDING |
@@ -19,7 +19,7 @@ Phase 0 is complete. Phase 2 is now authorized and in progress on this branch. P
 
 ## Phase 1 — Vulture / dead-code inventory
 
-**Status:** PENDING — not yet executed.
+**Status:** IN PROGRESS — Vulture 2.16 recursive scan executed; manual dead-code review and final A/B/C classification remain open.
 
 ### Scan scope
 
@@ -125,13 +125,14 @@ Interpretation safeguards:
 - Hardened trend classification and BOS/CHOCH detection to require confirmation-ordered pivot histories; BOS/CHOCH additionally rejects non-chronological candles and duplicate `(pivot index, kind)` identities.
 - Hardened equal-liquidity grouping against duplicate `(pivot index, kind)` inputs so a repeated object cannot inflate the touch count.
 - Added invariant checks to the immutable `PriceZone` value object for finite bounds/center, ordered geometry, center containment, and a positive integer observation count.
+- Executed Vulture 2.16 at 80% confidence across the 40 production Python files and five pytest modules. The initial four reports were manually classified: two were required `__exit__` protocol parameters and two were unused variadic parameters in test fakes. The test fakes were narrowed to their actual no-argument calls, and protocol parameters were explicitly underscore-prefixed; the final Vulture rerun emitted no findings. Full manual dead-code review remains open.
 - Hardened candle/tick collection adapters so vendor iterator `ValueError` and `OverflowError` are normalized without rewrapping existing `DataValidationError` from individual records.
 - Marked MT5 shutdown cleanup as pending after both `initialize()` exception and false-return failures; later connection attempts retry shutdown before initialization. Regression tests cover both failure modes.
 
 ### Validation status
 
 - A focused, isolated validation harness completed with **12 passed** (this harness predates the latest overflow-hardening edits and does not validate those edits).
-- GitHub Actions run **#65** completed successfully on the current code state: **135 passed**, branch-aware coverage **97.02%**, above the unchanged 95% threshold. The run is available at [GitHub Actions run #65](https://github.com/Mohammad8917/-MetaTrader-5.0/actions/runs/47638910170).
+- GitHub Actions run **#69** completed successfully on commit `2e8fa3e5`: **135 passed**, branch-aware coverage **97.02%**, and the final Vulture 2.16 scan emitted no findings at 80% confidence. The run is available at [GitHub Actions run #69](https://github.com/Mohammad8917/-MetaTrader-5.0/actions/runs/47639074330).
 - The workflow executed all five tracked pytest modules currently present under `tests/` (core, MT5 market data, MT5 connection, probe, and analysis regression tests).
 - Ruff has **not** been run against the current branch. The current KIT Ruff result remains pending.
 - The repository tree contains **40 production Python files** in the designated code scope; the test files are additional and were not counted as production files.
