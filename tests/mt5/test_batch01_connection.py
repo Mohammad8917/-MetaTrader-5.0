@@ -216,3 +216,47 @@ def test_symbol_discovery_optional_fields_default_to_empty_and_zero(monkeypatch)
     client.connect()
     meta = SymbolDiscovery(client).discover("USDJPY")
     assert meta.trade_tick_size == 0 and meta.currency_base == ""
+
+def test_client_reconnects_when_existing_terminal_health_check_raises(monkeypatch):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    client.connect()
+
+    def terminal_failure():
+        raise RuntimeError("terminal info failed")
+
+    api.terminal_info = terminal_failure
+    client.connect()
+
+    assert api.shutdown_calls == 1
+    assert len(api.initialize_calls) == 2
+    assert client.connected
+
+
+def test_client_health_check_exception_marks_connection_disconnected(monkeypatch):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    client.connect()
+
+    def terminal_failure():
+        raise RuntimeError("terminal info failed")
+
+    api.terminal_info = terminal_failure
+    with pytest.raises(MT5UnavailableError, match="health check failed"):
+        client.require_connection()
+
+    assert not client.connected
+
+
+def test_symbol_discovery_rejects_non_iterable_symbols_result(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client()
+    client.connect()
+    api.symbols = 7
+
+    with pytest.raises(MT5OperationError, match="non-iterable"):
+        SymbolDiscovery(client).available_symbols()
+
