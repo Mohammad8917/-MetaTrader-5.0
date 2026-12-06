@@ -481,3 +481,14 @@ def test_trendline_rejects_confirmation_order_inconsistent_with_pivot_order():
     )
     with pytest.raises(ValueError, match="confirmations must follow"):
         fit_trendline(pivots, PivotKind.HIGH)
+
+
+def test_price_zone_value_object_rejects_invalid_geometry_and_observations():
+    with pytest.raises(ValueError, match="lower bound"):
+        PriceZone(11.0, 10.0, 10.5, 2)
+    with pytest.raises(ValueError, match="center must lie"):
+        PriceZone(10.0, 12.0, 13.0, 2)
+    with pytest.raises(ValueError, match="observations"):
+        PriceZone(10.0, 12.0, 11.0, 0)
+    with pytest.raises(ValueError, match="finite"):
+        PriceZone(10.0, float("inf"), 11.0, 2)
