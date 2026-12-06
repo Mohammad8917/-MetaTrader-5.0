@@ -25,6 +25,19 @@ def _freeze(value: Any) -> Any:
     return value
 
 
+def _normalize_utc(value: datetime) -> datetime:
+    try:
+        offset = value.utcoffset()
+    except (OverflowError, OSError, TypeError, ValueError) as exc:
+        raise ValueError("occurred_at has an invalid timezone offset") from exc
+    if value.tzinfo is None or offset is None:
+        raise ValueError("occurred_at must be timezone-aware")
+    try:
+        return value.astimezone(UTC)
+    except (OverflowError, OSError, TypeError, ValueError) as exc:
+        raise ValueError("occurred_at cannot be represented in UTC") from exc
+
+
 @dataclass(frozen=True, slots=True)
 class DomainEvent:
     event_type: str
@@ -41,9 +54,8 @@ class DomainEvent:
             raise ValueError("payload must be a mapping")
         if not isinstance(self.occurred_at, datetime):
             raise ValueError("occurred_at must be a datetime")
-        if self.occurred_at.tzinfo is None or self.occurred_at.utcoffset() is None:
-            raise ValueError("occurred_at must be timezone-aware")
+        occurred_at = _normalize_utc(self.occurred_at)
         object.__setattr__(self, "event_type", self.event_type.strip())
         object.__setattr__(self, "event_id", self.event_id.strip())
         object.__setattr__(self, "payload", _freeze(self.payload))
-        object.__setattr__(self, "occurred_at", self.occurred_at.astimezone(UTC))
+        object.__setattr__(self, "occurred_at", occurred_at)
