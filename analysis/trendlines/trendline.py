@@ -60,6 +60,12 @@ def fit_trendline(pivots: Sequence[Pivot], kind: PivotKind) -> Trendline:
         if pivot.kind is kind:
             points.append((pivot, _finite_price(pivot.price)))
     points.sort(key=lambda point: point[0].index)
+    if any(
+        points[index][0].confirmation_index
+        < points[index - 1][0].confirmation_index
+        for index in range(1, len(points))
+    ):
+        raise ValueError("pivot confirmations must follow pivot index order")
     if len(points) < 2:
         raise ValueError("two matching pivots required")
 
