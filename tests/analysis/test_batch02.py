@@ -13,7 +13,7 @@ from analysis.levels.breakouts import detect_breakouts
 from analysis.levels.clustering import PriceCluster, cluster_prices
 from analysis.levels.reference_levels import rolling_reference_levels
 from analysis.levels.touches import find_touches
-from analysis.levels.zones import build_zones
+from analysis.levels.zones import PriceZone, build_zones
 from analysis.liquidity.equal_levels import EqualLevel, find_equal_levels
 from analysis.liquidity.sweeps import detect_liquidity_sweeps
 from analysis.structure.bos_choch import BreakKind, detect_structure_breaks
