@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - test/phase1-batch01-coverage
+      - test/hardening-batch01
   pull_request:
     branches:
       - main
