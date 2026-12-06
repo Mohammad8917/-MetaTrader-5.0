@@ -53,12 +53,12 @@ def tick_from_mt5(record: Any) -> Tick:
         )
     except DataValidationError:
         raise
-    except (TypeError, ValueError, OverflowError) as exc:
+    except (OSError, RuntimeError, TypeError, ValueError, OverflowError) as exc:
         raise DataValidationError("MT5 tick record contains invalid field values") from exc
 
 
 def ticks_from_mt5(records: Iterable[Any]) -> tuple[Tick, ...]:
     try:
         return tuple(tick_from_mt5(record) for record in records)
-    except TypeError as exc:
+    except (OSError, RuntimeError, TypeError) as exc:
         raise DataValidationError("MT5 tick records must be iterable") from exc
