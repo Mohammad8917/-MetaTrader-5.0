@@ -77,7 +77,7 @@ Interpretation safeguards:
 - Preserve the repository tree structure and existing public API contracts unless a behavior correction is justified, documented, and covered by regression tests.
 - Do not disable checks, add blanket ignores, use `noqa` to hide findings, or weaken tests to obtain a green report.
 - Do not delete old branches `phase2-analysis-batch02` or `backup/2026-12-05` during hardening.
-- Do not add this branch to the existing CI workflow at this stage. Revisit CI only if a later approved phase adds executable tests or code changes.
+- The existing Batch 01 CI workflow now also runs on `test/hardening-batch01`; its test selection, coverage threshold, and strict pytest settings remain unchanged. This branch-only trigger does not alter `main`.
 - Do not merge this branch into `main` without explicit approval.
 - A phase becomes PASS only after its evidence and acceptance criteria are documented; planned or partially completed work remains PENDING.
 
@@ -120,14 +120,20 @@ Interpretation safeguards:
 - Hardened symbol metadata adapters to translate expected vendor record-access and iteration failures into domain exceptions while preserving the original exception as the cause; regression tests cover both property-access and iterator failures.
 - Hardened `MT5Client` lifecycle recovery with an explicit pending-shutdown state: a failed shutdown remains retryable on a later close or before reinitialization, and failed terminal health checks mark cleanup as pending. Regression tests cover both recovery paths.
 - Hardened candle/tick mapping and collection adapters to translate expected vendor record-access and iterator failures into `DataValidationError` while preserving the original cause; regression tests cover failing record accessors and failing iterators.
+- Hardened breakout and rolling-reference analysis entry points with explicit sequence, element-type, and chronological-candle validation; preserved close-confirmation and prior-window exclusion semantics.
+- Hardened liquidity-sweep detection with explicit level-kind/finite-price validation, chronological candle checks, and rejection of unrepresentable overshoot arithmetic.
+- Hardened trend classification and BOS/CHOCH detection to require confirmation-ordered pivot histories; BOS/CHOCH additionally rejects non-chronological candles and duplicate `(pivot index, kind)` identities.
+- Hardened candle/tick collection adapters so vendor iterator `ValueError` and `OverflowError` are normalized without rewrapping existing `DataValidationError` from individual records.
+- Marked MT5 shutdown cleanup as pending after both `initialize()` exception and false-return failures; later connection attempts retry shutdown before initialization. Regression tests cover both failure modes.
 
 ### Validation status
 
 - A focused, isolated validation harness completed with **12 passed** (this harness predates the latest overflow-hardening edits and does not validate those edits).
-- The latest numeric-overflow, adaptive-lookback, and UTC-boundary hardening changes and regression tests are committed, but have **not yet been executed** in the full repository test environment.
-- The additional analysis-layer numeric safeguards (clustering, equal levels, zones, SMA/EMA/RSI, ATR, and trendlines), symbol-adapter exception-boundary changes, and their new regression tests are also committed but **have not yet been executed** in the repository test environment.
-- The full repository pytest suite, the current KIT Ruff run, and the current KIT coverage run have **not yet been executed against this branch**.
-- GitHub Actions reported no push-triggered workflow run for the reviewed head.
+- GitHub Actions run **#54** executed the configured Batch 01 and analysis regression selection on commit `1586d556`: **131 passed**, branch-aware coverage **97.16%**, above the unchanged 95% threshold.
+- A later run **#56** on commit `c9c7a025` reached **131 passed / 1 failed** with **96.94%** coverage; the failure was a malformed test fixture whose confirmation index did not follow its pivot index. The fixture was corrected in commit `b40d7f26`; validation of that correction and the subsequent BOS chronology changes is pending.
+- The CI workflow executes the listed core, MT5, probe, and analysis regression files; it is not a claim that every repository test has been run.
+- Ruff has **not** been run against the current branch. The current KIT Ruff result remains pending.
+- Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
 
 ### Diagnostics policy
