@@ -31,7 +31,7 @@ def detect_structure_breaks(
 ) -> tuple[StructureBreak, ...]:
     """Detect close-confirmed breaks of pivots confirmed before each candle."""
     if not isinstance(initial_trend, Trend):
-        raise TypeError("initial_trend must be a Trend")
+        raise ValueError("initial_trend must be Trend")
 
     if any(not isinstance(candle, Candle) for candle in candles):
         raise TypeError("candles must contain Candle objects")
