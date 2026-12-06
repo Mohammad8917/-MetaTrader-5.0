@@ -22,7 +22,9 @@ class Trendline:
         try:
             value = self.slope * index + self.intercept
         except OverflowError as exc:
-            raise ValueError("trendline value is outside the finite numeric range") from exc
+            raise ValueError(
+                "trendline value is outside the finite numeric range"
+            ) from exc
         if not isfinite(value):
             raise ValueError("trendline value is outside the finite numeric range")
         return value
@@ -70,7 +72,9 @@ def fit_trendline(pivots: Sequence[Pivot], kind: PivotKind) -> Trendline:
         slope = end_price / index_delta - start_price / index_delta
         intercept = start_price - slope * start.index
     except OverflowError as exc:
-        raise ValueError("trendline coefficients are outside the finite numeric range") from exc
+        raise ValueError(
+            "trendline coefficients are outside the finite numeric range"
+        ) from exc
     if not isfinite(slope) or not isfinite(intercept):
         raise ValueError("trendline coefficients must remain finite")
 
