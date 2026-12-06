@@ -1,21 +1,53 @@
 """Prior rolling-window high, low and close reference values."""
-from dataclasses import dataclass
 from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import datetime
+
 from core.contracts import Candle
 
-@dataclass(frozen=True,slots=True)
-class ReferenceLevel:
-    name:str
-    index:int
-    timestamp:object
-    price:float
 
-def rolling_reference_levels(candles:Sequence[Candle],lookback:int)->tuple[ReferenceLevel,...]:
-    if isinstance(lookback,bool) or not isinstance(lookback,int) or lookback<1: raise ValueError("lookback must be positive")
-    if any(not isinstance(c,Candle) for c in candles): raise TypeError("candles must contain Candle")
-    if any(candles[i].timestamp<=candles[i-1].timestamp for i in range(1,len(candles))): raise ValueError("candles must be chronological")
-    out=[]
-    for i in range(lookback,len(candles)):
-        w=candles[i-lookback:i]; hi=max(w,key=lambda c:c.high); lo=min(w,key=lambda c:c.low)
-        out.extend((ReferenceLevel("prior_window_high",i,candles[i].timestamp,hi.high),ReferenceLevel("prior_window_low",i,candles[i].timestamp,lo.low),ReferenceLevel("prior_close",i,candles[i].timestamp,w[-1].close)))
-    return tuple(out)
+@dataclass(frozen=True, slots=True)
+class ReferenceLevel:
+    name: str
+    index: int
+    timestamp: datetime
+    price: float
+
+
+def rolling_reference_levels(
+    candles: Sequence[Candle],
+    lookback: int,
+) -> tuple[ReferenceLevel, ...]:
+    """Build prior-window levels, excluding the candle at each output index."""
+    if isinstance(lookback, bool) or not isinstance(lookback, int) or lookback < 1:
+        raise ValueError("lookback must be positive")
+    if isinstance(candles, (str, bytes)) or not isinstance(candles, Sequence):
+        raise TypeError("candles must be a sequence of Candle objects")
+    if any(not isinstance(candle, Candle) for candle in candles):
+        raise TypeError("candles must contain Candle objects")
+    if any(
+        candles[index].timestamp <= candles[index - 1].timestamp
+        for index in range(1, len(candles))
+    ):
+        raise ValueError("candles must be chronological")
+
+    levels: list[ReferenceLevel] = []
+    for index in range(lookback, len(candles)):
+        window = candles[index - lookback : index]
+        highest = max(window, key=lambda candle: candle.high)
+        lowest = min(window, key=lambda candle: candle.low)
+        timestamp = candles[index].timestamp
+        levels.extend(
+            (
+                ReferenceLevel(
+                    "prior_window_high", index, timestamp, highest.high
+                ),
+                ReferenceLevel(
+                    "prior_window_low", index, timestamp, lowest.low
+                ),
+                ReferenceLevel(
+                    "prior_close", index, timestamp, window[-1].close
+                ),
+            )
+        )
+    return tuple(levels)
