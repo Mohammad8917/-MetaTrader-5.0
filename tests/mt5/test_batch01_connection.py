@@ -115,7 +115,7 @@ def test_client_stale_connection_is_shutdown_then_reinitialized(monkeypatch):
     assert client.connected
 
 
-def test_client_health_check_failure_and_last_error_fallback(monkeypatch):
+def test_client_health_check_failure_and_last_error_fallback(monkeypatch, caplog):
     api = FakeApi()
     client = MT5Client()
     install_api(monkeypatch, api)
@@ -131,8 +131,11 @@ def test_client_health_check_failure_and_last_error_fallback(monkeypatch):
     api.initialized = False
     api.last_error = Mock(side_effect=RuntimeError("last error"))
     install_api(monkeypatch, api)
-    with pytest.raises(MT5UnavailableError, match="unavailable"):
-        MT5Client().connect()
+    with caplog.at_level("WARNING", logger="mt5.connection.client"):
+        with pytest.raises(MT5UnavailableError, match="unavailable"):
+            MT5Client().connect()
+    assert "MT5 last_error() failed" in caplog.text
+    assert any(record.exc_info is not None for record in caplog.records)
 
 
 def test_client_rejects_non_read_only_and_missing_or_failing_operations(monkeypatch):
@@ -217,7 +220,7 @@ def test_symbol_discovery_optional_fields_default_to_empty_and_zero(monkeypatch)
     meta = SymbolDiscovery(client).discover("USDJPY")
     assert meta.trade_tick_size == 0 and meta.currency_base == ""
 
-def test_client_reconnects_when_existing_terminal_health_check_raises(monkeypatch):
+def test_client_reconnects_when_existing_terminal_health_check_raises(monkeypatch, caplog):
     api = FakeApi()
     client = MT5Client()
     install_api(monkeypatch, api)
@@ -227,8 +230,11 @@ def test_client_reconnects_when_existing_terminal_health_check_raises(monkeypatc
         raise RuntimeError("terminal info failed")
 
     api.terminal_info = terminal_failure
-    client.connect()
+    with caplog.at_level("WARNING", logger="mt5.connection.client"):
+        client.connect()
 
+    assert "health check raised during reconnect" in caplog.text
+    assert any(record.exc_info is not None for record in caplog.records)
     assert api.shutdown_calls == 1
     assert len(api.initialize_calls) == 2
     assert client.connected
@@ -260,7 +266,7 @@ def test_symbol_discovery_rejects_non_iterable_symbols_result(monkeypatch):
     with pytest.raises(MT5OperationError, match="non-iterable"):
         SymbolDiscovery(client).available_symbols()
 
-def test_client_reconnect_continues_when_stale_shutdown_raises(monkeypatch):
+def test_client_reconnect_continues_when_stale_shutdown_raises(monkeypatch, caplog):
     api = FakeApi()
     client = MT5Client()
     install_api(monkeypatch, api)
@@ -275,9 +281,25 @@ def test_client_reconnect_continues_when_stale_shutdown_raises(monkeypatch):
 
     api.terminal_info = terminal_failure
     api.shutdown = shutdown_failure
-    client.connect()
+    with caplog.at_level("WARNING", logger="mt5.connection.client"):
+        client.connect()
 
+    assert "health check raised during reconnect" in caplog.text
+    assert "shutdown failed during stale-session recovery" in caplog.text
+    assert sum(record.exc_info is not None for record in caplog.records) == 2
     assert api.shutdown_calls == 1
     assert len(api.initialize_calls) == 2
     assert client.connected
 
+
+
+
+def test_context_manager_does_not_suppress_body_exception(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+
+    with pytest.raises(RuntimeError, match="body failure"):
+        with MT5Client():
+            raise RuntimeError("body failure")
+
+    assert api.shutdown_calls == 1
