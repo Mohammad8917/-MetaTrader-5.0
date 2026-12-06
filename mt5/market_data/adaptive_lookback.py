@@ -21,13 +21,19 @@ class AdaptiveLookback:
                 raise ValueError(f"{name} must be an integer")
         if self.minimum_bars < 1 or self.maximum_bars < self.minimum_bars:
             raise ValueError("Invalid lookback bounds")
-        if (
-            isinstance(self.growth_factor, bool)
-            or not isinstance(self.growth_factor, (int, float))
-            or not isfinite(self.growth_factor)
-            or self.growth_factor <= 1
+        if isinstance(self.growth_factor, bool) or not isinstance(
+            self.growth_factor, (int, float)
         ):
+            raise ValueError("growth_factor must be a finite number greater than 1")
+        try:
+            growth_factor = float(self.growth_factor)
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError(
+                "growth_factor must be a finite number greater than 1"
+            ) from exc
+        if not isfinite(growth_factor) or growth_factor <= 1:
             raise ValueError("growth_factor must be finite and greater than 1")
+        object.__setattr__(self, "growth_factor", growth_factor)
 
     def next_size(self, current_bars: int, *, data_insufficient: bool) -> int:
         if isinstance(current_bars, bool) or not isinstance(current_bars, int):
