@@ -1,5 +1,5 @@
 """Batch 01 tests for immutable core contracts, events, errors and statuses."""
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from enum import StrEnum
 from fractions import Fraction
 
@@ -29,7 +29,6 @@ def test_candle_accepts_valid_ohlc_and_normalizes_utc(factory):
 
 
 def test_candle_utc_conversion_and_immutability():
-    from datetime import timezone
     local = timezone(timedelta(hours=3))
     candle = Candle(T0.astimezone(local), 1, 2, 0, 1)
     assert candle.timestamp == T0
@@ -38,7 +37,6 @@ def test_candle_utc_conversion_and_immutability():
 
 
 def test_contract_rejects_aware_datetime_outside_utc_range():
-    from datetime import timezone
 
     unrepresentable = datetime.min.replace(tzinfo=timezone(timedelta(hours=1)))
     with pytest.raises(ValueError):
@@ -109,7 +107,6 @@ def test_domain_event_normalizes_and_recursively_freezes_payload():
 
 
 def test_domain_event_rejects_aware_datetime_outside_utc_range():
-    from datetime import timezone
 
     unrepresentable = datetime.min.replace(tzinfo=timezone(timedelta(hours=1)))
     with pytest.raises(ValueError):
