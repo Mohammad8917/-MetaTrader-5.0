@@ -55,12 +55,12 @@ def candle_from_mt5(record: Any) -> Candle:
         )
     except DataValidationError:
         raise
-    except (TypeError, ValueError, OverflowError) as exc:
+    except (OSError, RuntimeError, TypeError, ValueError, OverflowError) as exc:
         raise DataValidationError("MT5 candle record contains invalid field values") from exc
 
 
 def candles_from_mt5(records: Iterable[Any]) -> tuple[Candle, ...]:
     try:
         return tuple(candle_from_mt5(record) for record in records)
-    except TypeError as exc:
+    except (OSError, RuntimeError, TypeError) as exc:
         raise DataValidationError("MT5 candle records must be iterable") from exc
