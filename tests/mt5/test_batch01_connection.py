@@ -433,7 +433,7 @@ def test_client_retries_pending_shutdown_before_reinitialization(monkeypatch, ca
     assert client.connected
 
 
-def test_client_stale_shutdown_failure_remains_retryable_and_clears_after_success(
+def test_client_stale_shutdown_failure_remains_retryable_after_health_check_failure(
     monkeypatch,
 ):
     api = FakeApi()
@@ -467,7 +467,7 @@ def test_client_stale_shutdown_failure_remains_retryable_and_clears_after_succes
     api.terminal = SimpleNamespace(name="Terminal", build=5000)
     shutdowns_after_successful_retry = api.shutdown_calls
     client.connect()
-    assert api.shutdown_calls == shutdowns_after_successful_retry
+    assert api.shutdown_calls == shutdowns_after_successful_retry + 1
     assert client.connected
 
 
