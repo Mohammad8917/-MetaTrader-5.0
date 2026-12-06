@@ -1,6 +1,8 @@
 """Batch 01 tests for immutable core contracts, events, errors and statuses."""
 
-from datetime import UTC, datetime, timedelta, timezone
+import os
+import time
+from datetime import UTC, datetime, timedelta, timezone, tzinfo
 from enum import StrEnum
 from fractions import Fraction
 
@@ -37,6 +39,33 @@ def test_candle_utc_conversion_and_immutability():
     assert candle.timestamp == T0
     with pytest.raises((AttributeError, TypeError)):
         candle.close = 9
+
+
+def test_utc_contract_rejects_missing_offset_and_uses_utc_not_local_time(monkeypatch):
+    if not hasattr(time, "tzset"):
+        pytest.skip("Changing the process timezone requires time.tzset")
+    previous_timezone = os.environ.get("TZ")
+    monkeypatch.setenv("TZ", "EST5")
+    time.tzset()
+    try:
+        local = timezone(timedelta(hours=3))
+        candle = Candle(T0.astimezone(local), 1, 2, 0, 1)
+        assert candle.timestamp == T0
+        assert candle.timestamp.tzinfo is UTC
+        class FloatingTimezone(tzinfo):
+            def utcoffset(self, value):
+                return None
+        floating = datetime(2026, 1, 1, tzinfo=FloatingTimezone())
+        with pytest.raises(ValueError):
+            Candle(floating, 1, 2, 0, 1)
+        with pytest.raises(ValueError):
+            Tick(floating, 1, 2)
+    finally:
+        if previous_timezone is None:
+            monkeypatch.delenv("TZ", raising=False)
+        else:
+            monkeypatch.setenv("TZ", previous_timezone)
+        time.tzset()
 
 
 def test_contract_rejects_aware_datetime_outside_utc_range():

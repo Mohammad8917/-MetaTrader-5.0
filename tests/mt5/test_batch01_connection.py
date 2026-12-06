@@ -175,6 +175,8 @@ def test_client_shutdown_failure_and_close_without_api(monkeypatch):
 def test_reconnect_policy_validation_and_delay_edges():
     policy = ReconnectPolicy(4, 1, 5, 2)
     assert [policy.delay_for(i) for i in range(1, 5)] == [1, 2, 4, 5]
+    single_attempt = ReconnectPolicy(1, 0, 0, 1)
+    assert single_attempt.delay_for(1) == 0
     assert ReconnectPolicy(2, 0, 5, 2).delay_for(1) == 0
     assert ReconnectPolicy(2, 1, 0, 2).delay_for(1) == 0
     assert ReconnectPolicy(2, 8, 5, 2).delay_for(1) == 5
@@ -201,6 +203,11 @@ def test_symbol_discovery_mapping_and_error_translation(monkeypatch):
     metadata = discovery.discover(" EURUSD ")
     assert isinstance(metadata, SymbolMetadata)
     assert metadata.name == "EURUSD" and metadata.digits == 5
+    assert metadata.trade_tick_size == 0.00001
+    assert metadata.trade_contract_size == 100000
+    assert metadata.currency_base == "EUR"
+    assert metadata.currency_profit == "USD"
+    assert metadata.currency_margin == "USD"
     assert discovery.available_symbols() == ("EURUSD", "GBPUSD")
     assert ExportedSymbolMetadata is SymbolMetadata
     with pytest.raises(ValueError):
@@ -234,8 +241,12 @@ def test_client_reconnects_when_existing_terminal_health_check_raises(monkeypatc
     api.terminal_info = terminal_failure
     client.connect()
 
-    assert "health check raised during reconnect" in caplog.text
-    assert any(record.exc_info is not None for record in caplog.records)
+    health_records = [
+        record for record in caplog.records
+        if "health check raised during reconnect" in record.message
+    ]
+    assert len(health_records) == 1
+    assert health_records[0].exc_info is not None
     assert api.shutdown_calls == 1
     assert len(api.initialize_calls) == 2
     assert client.connected
@@ -419,6 +430,69 @@ def test_client_retries_pending_shutdown_before_reinitialization(monkeypatch, ca
 
     assert api.shutdown_calls == 2
     assert len(api.initialize_calls) == 2
+    assert client.connected
+
+
+def test_client_stale_shutdown_failure_remains_retryable_and_clears_after_success(
+    monkeypatch,
+):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    client.connect()
+    original_shutdown = api.shutdown
+    original_terminal_info = api.terminal_info
+    def terminal_failure():
+        raise RuntimeError("stale terminal health check")
+    def shutdown_failure():
+        api.shutdown_calls += 1
+        raise RuntimeError("stale shutdown failure")
+    api.terminal_info = terminal_failure
+    api.shutdown = shutdown_failure
+    client.connect()
+    assert client.connected
+    with pytest.raises(MT5UnavailableError):
+        client.require_connection()
+    api.shutdown = original_shutdown
+    api.terminal_info = original_terminal_info
+    shutdowns_before_retry = api.shutdown_calls
+    initializations_before_retry = len(api.initialize_calls)
+    client.connect()
+    assert api.shutdown_calls == shutdowns_before_retry + 1
+    assert len(api.initialize_calls) == initializations_before_retry + 1
+    assert client.connected
+    api.terminal = None
+    with pytest.raises(MT5UnavailableError):
+        client.require_connection()
+    api.terminal = SimpleNamespace(name="Terminal", build=5000)
+    shutdowns_after_successful_retry = api.shutdown_calls
+    client.connect()
+    assert api.shutdown_calls == shutdowns_after_successful_retry
+    assert client.connected
+
+
+def test_client_pending_shutdown_retry_logs_message_and_exception(
+    monkeypatch,
+    caplog,
+):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    client.connect()
+    def shutdown_failure():
+        api.shutdown_calls += 1
+        raise RuntimeError("pending shutdown retry failed")
+    api.shutdown = shutdown_failure
+    with pytest.raises(MT5OperationError, match="shutdown failed"):
+        client.close()
+    with caplog.at_level("WARNING", logger="mt5.connection.client"):
+        client.connect()
+    retry_records = [
+        record for record in caplog.records
+        if "MT5 shutdown retry failed before initialization" in record.message
+    ]
+    assert len(retry_records) == 1
+    assert retry_records[0].exc_info is not None
     assert client.connected
 
 

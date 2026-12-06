@@ -31,6 +31,12 @@ def test_adaptive_lookback_rejects_invalid_configuration(args):
         AdaptiveLookback(**args)
 
 
+def test_adaptive_lookback_allows_equal_minimum_and_maximum_bounds():
+    fixed = AdaptiveLookback(100, 100, 2)
+    assert fixed.next_size(1, data_insufficient=False) == 100
+    assert fixed.next_size(100, data_insufficient=True) == 100
+
+
 def test_adaptive_lookback_growth_caps_and_non_growth_paths():
     policy = AdaptiveLookback(100, 500, 2)
     assert policy.growth_factor == 2.0
