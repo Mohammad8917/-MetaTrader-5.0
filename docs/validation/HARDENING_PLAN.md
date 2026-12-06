@@ -10,12 +10,12 @@
 |---|---|---|
 | 0 | Historical commit / merge / frozen-file audit | **PASS** |
 | 1 | Vulture and dead-code inventory | PENDING |
-| 2 | To be defined and approved before execution | PENDING |
+| 2 | Targeted source hardening and regression-test reinforcement | **IN PROGRESS** |
 | 3 | To be defined and approved before execution | PENDING |
 | 4 | To be defined and approved before execution | PENDING |
 | 5 | To be defined and approved before execution | PENDING |
 
-Only Phase 0 has been completed. The subjects and acceptance criteria for Phases 2–5 must be recorded before those phases begin; this plan intentionally does not invent their scope.
+Phase 0 is complete. Phase 2 is now authorized and in progress on this branch. Phases 3–5 remain undefined and must have their subjects and acceptance criteria recorded before execution.
 
 ## Phase 1 — Vulture / dead-code inventory
 
@@ -25,10 +25,11 @@ Only Phase 0 has been completed. The subjects and acceptance criteria for Phases
 
 Scan Python files across the repository, not only a presumed `src/` directory. Classify every finding into these three report sections:
 
-**A. The 40 frozen files**
-- Inspection and reporting only.
-- No edits, formatting, refactoring, deletion, or automated rewriting.
-- Even a high-confidence dead-code finding remains report-only.
+**A. The 40 files previously designated as frozen**
+- The repository owner has explicitly lifted the modification freeze for these files on `test/hardening-batch01`.
+- Inspection, correction, formatting, and refactoring are permitted when technically justified.
+- Deletion of files, functions, classes, fields, methods, tests, or public exports is not authorized.
+- This authorization does not permit changes to `main` or merging this branch.
 
 **B. Other production Python files**
 - Identify and manually validate suspicious unused code.
@@ -58,7 +59,7 @@ Interpretation safeguards:
 - Confidence is a triage signal, not proof that code is unreachable.
 - Ignore patterns can hide real findings; record the exact exclusions and ignored names/decorators.
 - Review dynamic dispatch, reflection, plugin/entry-point use, framework discovery, and externally invoked public APIs manually.
-- Do not create a whitelist merely to silence output. If a whitelist is needed, each entry must have a concise reason and supporting evidence (for example, a confirmed dynamically accessed MT5 API attribute). Keep whitelist additions reviewable and separate from the frozen files.
+- Do not create a whitelist merely to silence output. If a whitelist is needed, each entry must have a concise reason and supporting evidence (for example, a confirmed dynamically accessed MT5 API attribute). Keep whitelist additions reviewable and separate from source changes.
 - Keep raw tool output and the manually classified findings so the inventory can be reproduced.
 
 ### Phase 1 acceptance criteria
@@ -71,9 +72,48 @@ Interpretation safeguards:
 
 ## Change-control rules
 
-- Do not modify the 40 frozen files.
-- Do not change project tree structure or approved paths.
+- The owner-authorized freeze lift applies only to `test/hardening-batch01`; it does not authorize changes to `main`.
+- Do not delete any source file, test, public export, branch, or approved project path.
+- Preserve the repository tree structure and existing public API contracts unless a behavior correction is justified, documented, and covered by regression tests.
+- Do not disable checks, add blanket ignores, use `noqa` to hide findings, or weaken tests to obtain a green report.
 - Do not delete old branches `phase2-analysis-batch02` or `backup/2026-12-05` during hardening.
 - Do not add this branch to the existing CI workflow at this stage. Revisit CI only if a later approved phase adds executable tests or code changes.
 - Do not merge this branch into `main` without explicit approval.
 - A phase becomes PASS only after its evidence and acceptance criteria are documented; planned or partially completed work remains PENDING.
+
+## Phase 2 — Targeted source hardening and regression tests
+
+**Status:** IN PROGRESS.
+
+### Scope
+
+- Correct verified defects and strengthen contracts in the analysis and MT5 adapter layers.
+- Preserve all files, public exports, test cases, and project paths.
+- Preserve established exception contracts where current tests explicitly define them. Ruff suggestions are reviewed as engineering guidance, not applied mechanically.
+- Keep broad exception handling only where required at the third-party MT5 boundary; failures must remain observable through logging or propagated typed exceptions.
+
+### Work completed in this phase so far
+
+- Replaced dynamic analysis-package exports with an explicit export list while retaining the prior names and order.
+- Reworked adjacent-pivot trend comparisons using `itertools.pairwise`.
+- Added finite-number and sequence validation to touch detection.
+- Strengthened type and reusable-sequence validation in structure-break, trend-classification, and trendline paths.
+- Made stale-session reconnect failures observable through structured warning logs without changing the existing recovery continuation behavior.
+- Improved context-manager cleanup so shutdown failures remain visible and do not mask an exception raised by the context body.
+- Tightened typing for context-manager self return and epoch-time numeric inputs.
+- Added regression coverage for logging, cleanup failures, exception chaining, subclass context-manager behavior, finite values, and one-shot iterator rejection.
+- Declared the test fake's shared instance registry explicitly as a `ClassVar`.
+
+### Validation status
+
+- A focused, isolated validation harness completed with **10 passed**.
+- The full repository pytest suite, the current KIT Ruff run, and the current KIT coverage run have **not yet been executed against this branch**.
+- GitHub Actions reported no push-triggered workflow run for the reviewed head.
+- Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
+
+### Diagnostics policy
+
+- Existing `ValueError` behavior is retained where the repository's tests explicitly establish it as the public contract; related TRY004 suggestions are not mechanically applied.
+- Public `__all__` ordering is preserved rather than reordered solely to satisfy RUF022.
+- Broad catches at the MT5 extension boundary are not hidden or suppressed; reconnect and last-error fallback failures are logged, while operation failures are wrapped and chained.
+- No lint rule, test, or runtime check has been disabled to produce a green result.
