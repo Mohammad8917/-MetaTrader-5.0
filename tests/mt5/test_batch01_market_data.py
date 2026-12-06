@@ -24,6 +24,7 @@ RATE = {"time": 1767225600, "open": 1, "high": 2, "low": 0, "close": 1.5,
     {"minimum_bars": 0}, {"minimum_bars": 10, "maximum_bars": 9},
     {"minimum_bars": True}, {"growth_factor": 1},
     {"growth_factor": float("inf")}, {"growth_factor": True},
+    {"growth_factor": 10**1000},
 ])
 def test_adaptive_lookback_rejects_invalid_configuration(args):
     with pytest.raises(ValueError):
@@ -32,6 +33,8 @@ def test_adaptive_lookback_rejects_invalid_configuration(args):
 
 def test_adaptive_lookback_growth_caps_and_non_growth_paths():
     policy = AdaptiveLookback(100, 500, 2)
+    assert policy.growth_factor == 2.0
+    assert isinstance(policy.growth_factor, float)
     assert policy.next_size(0, data_insufficient=True) == 100
     assert policy.next_size(100, data_insufficient=True) == 200
     assert policy.next_size(300, data_insufficient=True) == 500
