@@ -141,7 +141,7 @@ def test_invalid_input_and_remaining_decision_paths():
     ps=(Pivot(1,2,None,10,PivotKind.HIGH),Pivot(3,4,None,10.1,PivotKind.HIGH))
     with pytest.raises(ValueError): find_equal_levels(ps,0.1,1)
     with pytest.raises(TypeError): find_equal_levels([object()],0.1)
-    low=__import__("analysis.liquidity.equal_levels",fromlist=["EqualLevel"]).EqualLevel(PivotKind.LOW,5.0,(1,2),0.1)
+    low = EqualLevel(PivotKind.LOW, 5.0, (1, 2), 0.1)
     low_candles=candles([(5.5,6,5,5.5),(5.5,5.8,4,5.5)])
     sweeps=detect_liquidity_sweeps(low_candles,[low])
     assert len(sweeps)==1 and sweeps[0].direction=="sell_side"
