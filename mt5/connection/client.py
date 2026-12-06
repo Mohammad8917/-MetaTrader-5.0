@@ -44,6 +44,7 @@ class MT5Client:
         self._terminal_path = terminal_path
         self._api: ModuleType | None = None
         self._connected = False
+        self._shutdown_pending = False
         self._lock = RLock()
 
     def _load_api(self) -> ModuleType:
@@ -81,6 +82,18 @@ class MT5Client:
         """
         with self._lock:
             api = self._load_api()
+            if self._shutdown_pending and not self._connected:
+                try:
+                    api.shutdown()
+                except Exception:
+                    _LOGGER.warning(
+                        "MT5 shutdown retry failed before initialization; "
+                        "continuing with reinitialization",
+                        exc_info=True,
+                    )
+                else:
+                    self._shutdown_pending = False
+
             if self._connected:
                 try:
                     if api.terminal_info() is not None:
@@ -95,11 +108,14 @@ class MT5Client:
                 try:
                     api.shutdown()
                 except Exception:
+                    self._shutdown_pending = True
                     _LOGGER.warning(
                         "MT5 shutdown failed during stale-session recovery; "
                         "continuing with reinitialization",
                         exc_info=True,
                     )
+                else:
+                    self._shutdown_pending = False
 
             kwargs: dict[str, Any] = {}
             if self._terminal_path:
@@ -123,9 +139,11 @@ class MT5Client:
                 terminal = api.terminal_info()
             except Exception as exc:
                 self._connected = False
+                self._shutdown_pending = True
                 raise MT5UnavailableError("MT5 terminal health check failed") from exc
             if terminal is None:
                 self._connected = False
+                self._shutdown_pending = True
                 raise MT5UnavailableError(f"MT5 terminal is unavailable: {self._last_error(api)}")
             return api
 
@@ -152,13 +170,16 @@ class MT5Client:
     def close(self) -> None:
         with self._lock:
             api = self._api
-            was_connected = self._connected
+            should_shutdown = self._connected or self._shutdown_pending
             self._connected = False
-            if api is not None and was_connected:
+            if api is not None and should_shutdown:
                 try:
                     api.shutdown()
                 except Exception as exc:
+                    self._shutdown_pending = True
                     raise MT5OperationError("MT5 terminal shutdown failed") from exc
+                else:
+                    self._shutdown_pending = False
 
     def __enter__(self) -> Self:
         self.connect()
