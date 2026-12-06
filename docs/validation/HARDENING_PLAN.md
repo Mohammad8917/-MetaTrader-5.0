@@ -44,23 +44,13 @@ Scan Python files across the repository, not only a presumed `src/` directory. C
 
 ### Vulture execution configuration
 
-The proposed options below are a starting configuration, not an already validated command. Before running, check the installed Vulture version and its supported CLI options, then preserve the exact version and command in the report.
+**Actual execution:** Vulture 2.16 on Python 3.13.18, with an 80% confidence threshold.
 
 ```bash
-vulture . \
-  --min-confidence 80 \
-  --exclude "venv,.venv,__pycache__,.git,build,dist" \
-  --ignore-names "visit_*,from_*,to_*,__*__,setUp,tearDown" \
-  --ignore-decorators "@app.*,@pytest.*,@fixture" \
-  --sort-by-size
+vulture . --min-confidence 80 --exclude "venv,.venv,__pycache__,.git,build,dist" --sort-by-size
 ```
 
-Interpretation safeguards:
-- Confidence is a triage signal, not proof that code is unreachable.
-- Ignore patterns can hide real findings; record the exact exclusions and ignored names/decorators.
-- Review dynamic dispatch, reflection, plugin/entry-point use, framework discovery, and externally invoked public APIs manually.
-- Do not create a whitelist merely to silence output. If a whitelist is needed, each entry must have a concise reason and supporting evidence (for example, a confirmed dynamically accessed MT5 API attribute). Keep whitelist additions reviewable and separate from source changes.
-- Keep raw tool output and the manually classified findings so the inventory can be reproduced.
+No ignore-name patterns, ignored decorators, whitelist, or source-level suppression were used. The final scan emitted no findings. The scan is static evidence only; manual dead-code review remains open. The initial four findings and their separate, reviewed Phase 2 corrections are recorded in `VULTURE_BATCH01_INVENTORY.md`.
 
 ### Phase 1 acceptance criteria
 
@@ -131,13 +121,20 @@ Interpretation safeguards:
 
 ### Validation status
 
-- A focused, isolated validation harness completed with **12 passed** (this harness predates the latest overflow-hardening edits and does not validate those edits).
-- GitHub Actions run **#69** completed successfully on commit `2e8fa3e5`: **135 passed**, branch-aware coverage **97.02%**, and the final Vulture 2.16 scan emitted no findings at 80% confidence. The run is available at [GitHub Actions run #69](https://github.com/Mohammad8917/-MetaTrader-5.0/actions/runs/47639074330).
-- The workflow executed all five tracked pytest modules currently present under `tests/` (core, MT5 market data, MT5 connection, probe, and analysis regression tests).
-- Ruff has **not** been run against the current branch. The current KIT Ruff result remains pending.
+- GitHub Actions run **#75** on commit `cf392ed747d7a99269e0307a8600df5a77536667` executed all five tracked pytest modules: **135 passed**, branch-aware coverage **97.02%**, with the configured 95% threshold unchanged. [Run #75](https://github.com/Mohammad8917/-MetaTrader-5.0/actions/runs/47668010070).
+- The same run executed Vulture 2.16 at 80% confidence with no findings.
+- Ruff 0.17.6 was executed with an explicit targeted rule set reconstructed from the rule families present in the earlier Ruff report: `F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012`. The current result is **42 findings** in `core/mt5/analysis` (33 TRY004, 6 RUF022, 3 I001) and **2 findings** in `tests/scripts` (2 I001). These are live diagnostics, not ignored or suppressed. The 3 production and 2 test import-format findings are under correction review; TRY004 and RUF022 are retained pending public-contract review.
+- This is a targeted Ruff audit, not a claim that the earlier external/local Ruff configuration has been reproduced. No Ruff configuration file is committed at the repository root.
+- Mutation testing used mutmut 3.10.0 on Python 3.13.18, mutating 19 files under `core/` and `mt5/`, with all five test modules selected and `analysis/` plus `scripts/` copied as test dependencies. Results: **1,025 mutants; 706 killed; 319 survived; 0 timeout; 0 no-tests; 0 suspicious; 0 segfault; 0 skipped; score 68.88%**. The score clears the 60% review floor but remains below 80%; survivors require manual behavioral review. [Run #75 mutation evidence](https://github.com/Mohammad8917/-MetaTrader-5.0/actions/runs/47668010070).
+- Mutation evidence is uploaded as the `batch01-mutation-evidence` workflow artifact. No mutation survivor was automatically ignored or counted as killed.
 - The repository tree contains **40 production Python files** in the designated code scope; the test files are additional and were not counted as production files.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
-- Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
+
+### Commit-history audit
+
+The original history comparison for `main..test/hardening-batch01` showed **146 commits ahead, 0 behind**. The 146 subject lines contained **130 unique subjects**; repeated subjects were found in several file-scoped changes (for example, public-export updates across distinct package `__init__.py` files and ValueError-contract work across distinct modules). No subject began with an explicit `Revert` marker. This does not prove that no content-level reversal exists; the repeated-subject samples were checked against their changed paths and did not represent the same file being blindly re-applied.
+
+**Decision:** no interactive rebase, squash, force-push, or history rewrite was performed. The commits remain auditable and the branch remains a fast-forward descendant of the recorded `main` base. A rebase is not justified by repeated titles alone.
 
 ### Diagnostics policy
 

@@ -139,6 +139,12 @@ jobs:
           if score < 60.0:
               raise SystemExit("Mutation score is below the 60% review floor")
           PY
+      - name: Preview safe import-only Ruff corrections (runner workspace only)
+        if: always()
+        run: |
+          ruff check core mt5 analysis tests scripts --select I001 --fix
+          git diff -- core mt5 analysis tests scripts
+
       - name: Upload mutation testing evidence
         if: always()
         uses: actions/upload-artifact@v4
