@@ -466,3 +466,9 @@ def test_structure_breaks_reject_unordered_candles_and_pivot_history():
     )
     with pytest.raises(ValueError, match="pairs must be unique"):
         detect_structure_breaks(ordered_candles, duplicate_pivots)
+
+
+def test_equal_level_rejects_duplicate_pivot_identity():
+    pivot = Pivot(1, 2, None, 10.0, PivotKind.HIGH)
+    with pytest.raises(ValueError, match="pairs must be unique"):
+        find_equal_levels((pivot, pivot), 0.1)
