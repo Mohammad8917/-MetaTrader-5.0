@@ -8,11 +8,15 @@ Python: 3.13.17+
 from __future__ import annotations
 
 import importlib
+import logging
 from threading import RLock
 from types import ModuleType
-from typing import Any
+from typing import Any, Literal
 
 from core.errors import MT5OperationError, MT5UnavailableError
+
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class MT5Client:
@@ -57,6 +61,10 @@ class MT5Client:
         try:
             return repr(api.last_error())
         except Exception:
+            _LOGGER.warning(
+                "MT5 last_error() failed; using the diagnostic fallback",
+                exc_info=True,
+            )
             return "MT5 last_error() was unavailable"
 
     @property
@@ -65,6 +73,12 @@ class MT5Client:
             return self._connected
 
     def connect(self) -> None:
+        """Initialize MT5, recovering a stale connection when necessary.
+
+        The official MT5 adapter is an external extension boundary. During
+        stale-session recovery, failures from terminal_info() or shutdown()
+        are recorded and recovery continues to initialize a fresh session.
+        """
         with self._lock:
             api = self._load_api()
             if self._connected:
@@ -72,12 +86,21 @@ class MT5Client:
                     if api.terminal_info() is not None:
                         return
                 except Exception:
-                    pass
+                    _LOGGER.warning(
+                        "MT5 terminal health check raised during reconnect; "
+                        "attempting stale-session recovery",
+                        exc_info=True,
+                    )
                 self._connected = False
                 try:
                     api.shutdown()
                 except Exception:
-                    pass
+                    _LOGGER.warning(
+                        "MT5 shutdown failed during stale-session recovery; "
+                        "continuing with reinitialization",
+                        exc_info=True,
+                    )
+
             kwargs: dict[str, Any] = {}
             if self._terminal_path:
                 kwargs["path"] = self._terminal_path
@@ -141,5 +164,6 @@ class MT5Client:
         self.connect()
         return self
 
-    def __exit__(self, exc_type: Any, exc: Any, traceback: Any) -> None:
+    def __exit__(self, exc_type: Any, exc: Any, traceback: Any) -> Literal[False]:
         self.close()
+        return False
