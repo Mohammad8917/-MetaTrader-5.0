@@ -27,6 +27,13 @@ def from_epoch_seconds(value: Real) -> datetime:
 def to_utc(value: datetime) -> datetime:
     if not isinstance(value, datetime):
         raise ValueError("value must be a datetime")
-    if value.tzinfo is None or value.utcoffset() is None:
+    try:
+        offset = value.utcoffset()
+    except (OverflowError, OSError, TypeError, ValueError) as exc:
+        raise ValueError("Datetime has an invalid timezone offset") from exc
+    if value.tzinfo is None or offset is None:
         raise ValueError("Naive datetime is not accepted")
-    return value.astimezone(UTC)
+    try:
+        return value.astimezone(UTC)
+    except (OverflowError, OSError, TypeError, ValueError) as exc:
+        raise ValueError("Datetime cannot be represented in UTC") from exc
