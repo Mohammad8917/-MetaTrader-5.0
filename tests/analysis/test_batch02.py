@@ -472,3 +472,12 @@ def test_equal_level_rejects_duplicate_pivot_identity():
     pivot = Pivot(1, 2, None, 10.0, PivotKind.HIGH)
     with pytest.raises(ValueError, match="pairs must be unique"):
         find_equal_levels((pivot, pivot), 0.1)
+
+
+def test_trendline_rejects_confirmation_order_inconsistent_with_pivot_order():
+    pivots = (
+        Pivot(1, 10, None, 10.0, PivotKind.HIGH),
+        Pivot(2, 3, None, 12.0, PivotKind.HIGH),
+    )
+    with pytest.raises(ValueError, match="confirmations must follow"):
+        fit_trendline(pivots, PivotKind.HIGH)
