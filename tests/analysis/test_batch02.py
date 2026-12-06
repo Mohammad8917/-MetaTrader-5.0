@@ -454,8 +454,8 @@ def test_structure_breaks_reject_unordered_candles_and_pivot_history():
         detect_structure_breaks(reversed_candles, ())
 
     unordered_pivots = (
-        Pivot(1, 3, None, 10, PivotKind.HIGH),
-        Pivot(2, 2, None, 9, PivotKind.LOW),
+        Pivot(1, 4, None, 10, PivotKind.HIGH),
+        Pivot(2, 3, None, 9, PivotKind.LOW),
     )
     with pytest.raises(ValueError, match="ordered by confirmation index"):
         detect_structure_breaks(ordered_candles, unordered_pivots)
