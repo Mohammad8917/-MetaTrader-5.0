@@ -15,7 +15,10 @@ from numbers import Integral, Real
 def _finite_number(value: object, field_name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"{field_name} must be a real number")
-    result = float(value)
+    try:
+        result = float(value)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise ValueError(f"{field_name} must be a finite real number") from exc
     if not isfinite(result):
         raise ValueError(f"{field_name} must be finite")
     return result
