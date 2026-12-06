@@ -241,3 +241,14 @@ def test_indicators_handle_large_finite_values_without_intermediate_overflow():
         exponential_moving_average([10**1000], 1)
     with pytest.raises(ValueError, match="finite"):
         relative_strength_index([10**1000, 1], 1)
+
+
+def test_atr_rejects_unrepresentable_true_range_and_keeps_large_finite_range():
+    large = candles([(0, 1e308, 0, 0), (0, 1e308, 0, 0)])
+    assert average_true_range(large, 2) == (None, 1e308)
+    extreme = (
+        Candle(datetime(2026, 1, 1, tzinfo=UTC), -1e308, 1e308, -1e308, 0),
+        Candle(datetime(2026, 1, 1, 0, 1, tzinfo=UTC), -1e308, 1e308, -1e308, 0),
+    )
+    with pytest.raises(ValueError, match="True range exceeded"):
+        average_true_range(extreme, 1)
