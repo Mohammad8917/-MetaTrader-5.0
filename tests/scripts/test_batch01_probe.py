@@ -11,7 +11,7 @@ from scripts import probe_mt5
 
 
 class FakeClient:
-    instances: ClassVar[list[FakeClient]] = []
+    instances: ClassVar[list["FakeClient"]] = []
     def __init__(self, *, terminal_path=None):
         self.terminal_path = terminal_path
         self.closed = False
