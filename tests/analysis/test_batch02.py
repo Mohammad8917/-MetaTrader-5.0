@@ -1,20 +1,27 @@
 """Behavioral tests for analysis implementation batch 02."""
 from datetime import UTC, datetime, timedelta
+
 import pytest
-from core.contracts import Candle
+
 from analysis.common.atr import average_true_range
-from analysis.common.indicators import simple_moving_average, exponential_moving_average, relative_strength_index
-from analysis.swings.pivots import Pivot, PivotKind, detect_pivots
-from analysis.structure.trend import Trend, classify_trend
-from analysis.structure.bos_choch import BreakKind, detect_structure_breaks
+from analysis.common.indicators import (
+    exponential_moving_average,
+    relative_strength_index,
+    simple_moving_average,
+)
+from analysis.levels.breakouts import detect_breakouts
 from analysis.levels.clustering import cluster_prices
+from analysis.levels.reference_levels import rolling_reference_levels
 from analysis.levels.touches import find_touches
 from analysis.levels.zones import build_zones
-from analysis.levels.breakouts import detect_breakouts
-from analysis.levels.reference_levels import rolling_reference_levels
-from analysis.trendlines.trendline import fit_trendline
-from analysis.liquidity.equal_levels import find_equal_levels
+from analysis.liquidity.equal_levels import EqualLevel, find_equal_levels
 from analysis.liquidity.sweeps import detect_liquidity_sweeps
+from analysis.structure.bos_choch import BreakKind, detect_structure_breaks
+from analysis.structure.trend import Trend, classify_trend
+from analysis.swings.pivots import Pivot, PivotKind, detect_pivots
+from analysis.trendlines.trendline import fit_trendline
+from core.contracts import Candle
+
 
 def candles(rows):
     base=datetime(2026,1,1,tzinfo=UTC)
