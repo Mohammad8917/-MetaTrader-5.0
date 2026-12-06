@@ -15,7 +15,6 @@ from core.contracts import Tick
 from core.errors import DataValidationError
 from mt5.market_data.timeutil import from_epoch_seconds
 
-
 _MISSING = object()
 
 

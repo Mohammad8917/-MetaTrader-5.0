@@ -15,7 +15,6 @@ from mt5.market_data.timeframes import Timeframe, normalize_timeframe
 from mt5.market_data.timeutil import from_epoch_seconds, to_utc
 from mt5.market_data.validator import validate_candles
 
-
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 RATE = {"time": 1767225600, "open": 1, "high": 2, "low": 0, "close": 1.5,
         "tick_volume": 10, "spread": 2, "real_volume": 5}

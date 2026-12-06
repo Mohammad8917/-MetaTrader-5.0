@@ -16,7 +16,6 @@ from typing import Any, Literal, Self
 
 from core.errors import MT5OperationError, MT5UnavailableError
 
-
 _LOGGER = logging.getLogger(__name__)
 
 

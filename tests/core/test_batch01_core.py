@@ -17,7 +17,6 @@ from core.errors import (
 from core.events import DomainEvent
 from core.status import ComponentStatus
 
-
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
 
