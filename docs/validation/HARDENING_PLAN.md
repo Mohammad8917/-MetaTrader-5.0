@@ -123,16 +123,18 @@ Interpretation safeguards:
 - Hardened breakout and rolling-reference analysis entry points with explicit sequence, element-type, and chronological-candle validation; preserved close-confirmation and prior-window exclusion semantics.
 - Hardened liquidity-sweep detection with explicit level-kind/finite-price validation, chronological candle checks, and rejection of unrepresentable overshoot arithmetic.
 - Hardened trend classification and BOS/CHOCH detection to require confirmation-ordered pivot histories; BOS/CHOCH additionally rejects non-chronological candles and duplicate `(pivot index, kind)` identities.
+- Hardened equal-liquidity grouping against duplicate `(pivot index, kind)` inputs so a repeated object cannot inflate the touch count.
+- Added invariant checks to the immutable `PriceZone` value object for finite bounds/center, ordered geometry, center containment, and a positive integer observation count.
 - Hardened candle/tick collection adapters so vendor iterator `ValueError` and `OverflowError` are normalized without rewrapping existing `DataValidationError` from individual records.
 - Marked MT5 shutdown cleanup as pending after both `initialize()` exception and false-return failures; later connection attempts retry shutdown before initialization. Regression tests cover both failure modes.
 
 ### Validation status
 
 - A focused, isolated validation harness completed with **12 passed** (this harness predates the latest overflow-hardening edits and does not validate those edits).
-- GitHub Actions run **#54** executed the configured Batch 01 and analysis regression selection on commit `1586d556`: **131 passed**, branch-aware coverage **97.16%**, above the unchanged 95% threshold.
-- A later run **#56** on commit `c9c7a025` reached **131 passed / 1 failed** with **96.94%** coverage; the failure was a malformed test fixture whose confirmation index did not follow its pivot index. The fixture was corrected in commit `b40d7f26`; validation of that correction and the subsequent BOS chronology changes is pending.
-- The CI workflow executes the listed core, MT5, probe, and analysis regression files; it is not a claim that every repository test has been run.
+- GitHub Actions run **#64** completed successfully on commit `c12594e8`: **135 passed**, branch-aware coverage **97.02%**, above the unchanged 95% threshold. The run is available at [GitHub Actions run #64](https://github.com/Mohammad8917/-MetaTrader-5.0/actions/runs/47638862605).
+- The configured CI selection covers the listed core, MT5, probe, and analysis regression files; it is not a claim that every repository test has been run.
 - Ruff has **not** been run against the current branch. The current KIT Ruff result remains pending.
+- The repository tree contains **40 production Python files** in the designated code scope; the test files are additional and were not counted as production files.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
 
