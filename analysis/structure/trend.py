@@ -42,8 +42,10 @@ def classify_trend(
     ):
         raise ValueError("min_swings must be positive")
 
+    if not isinstance(pivots, Sequence):
+        raise TypeError("pivots must be a sequence of Pivot objects")
     if any(not isinstance(pivot, Pivot) for pivot in pivots):
-        raise TypeError("pivots must contain Pivot")
+        raise TypeError("pivots must contain Pivot objects")
 
     highs = [pivot.price for pivot in pivots if pivot.kind is PivotKind.HIGH]
     lows = [pivot.price for pivot in pivots if pivot.kind is PivotKind.LOW]
