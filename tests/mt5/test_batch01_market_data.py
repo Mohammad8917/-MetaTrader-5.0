@@ -57,6 +57,8 @@ def test_epoch_and_utc_conversions_and_errors():
     with pytest.raises(ValueError):
         from_epoch_seconds(10**100)
     with pytest.raises(ValueError):
+        from_epoch_seconds(Fraction(10**1000, 1))
+    with pytest.raises(ValueError):
         to_utc("2026-01-01")
     with pytest.raises(ValueError):
         to_utc(datetime(2026, 1, 1))
@@ -147,6 +149,7 @@ def test_candle_series_validation_order_type_and_flag():
     with pytest.raises(DataValidationError):
         validate_candles([second, first])
 
+
 def test_tick_mapping_reads_object_attributes_and_optional_defaults():
     milliseconds = SimpleNamespace(
         time_msc=1767225600123,
@@ -164,4 +167,3 @@ def test_tick_mapping_reads_object_attributes_and_optional_defaults():
     fallback = tick_from_mt5(seconds)
     assert fallback.timestamp == T0
     assert fallback.last == 0.0 and fallback.volume == 0.0
-
