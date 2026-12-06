@@ -212,6 +212,8 @@ def test_price_grouping_rejects_overflow_and_keeps_large_finite_means():
         build_zones(clusters, float("nan"))
     with pytest.raises(ValueError, match="finite"):
         build_zones(clusters, 10**1000)
+    with pytest.raises(ValueError, match="remain finite"):
+        build_zones(clusters, 1e308)
     assert build_zones(clusters)[0].center == 1e308
 
 
