@@ -37,6 +37,7 @@ jobs:
           tests/mt5/test_batch01_connection.py
           tests/scripts/test_batch01_probe.py
           tests/analysis/test_batch02.py
+          tests/analysis/test_ruff_contract.py
           --strict-config
           --strict-markers
           --tb=long
@@ -52,9 +53,9 @@ jobs:
         if: always()
         run: |
           set +e
-          ruff check core mt5 analysis --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012 --output-format=full
+          ruff check core mt5 analysis --output-format=full
           detail_status=$?
-          ruff check core mt5 analysis --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012 --statistics
+          ruff check core mt5 analysis --statistics
           stats_status=$?
           set -e
           if [ "$detail_status" -ne 0 ] || [ "$stats_status" -ne 0 ]; then
@@ -64,9 +65,9 @@ jobs:
         if: always()
         run: |
           set +e
-          ruff check tests scripts --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012 --output-format=full
+          ruff check tests scripts --output-format=full
           detail_status=$?
-          ruff check tests scripts --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012 --statistics
+          ruff check tests scripts --statistics
           stats_status=$?
           set -e
           if [ "$detail_status" -ne 0 ] || [ "$stats_status" -ne 0 ]; then
@@ -94,18 +95,21 @@ jobs:
           python - <<'PY'
           from pathlib import Path
 
-          Path("pyproject.toml").write_text(
-              """[tool.mutmut]
+          with Path("pyproject.toml").open("a", encoding="utf-8") as config:
+              config.write(
+                  """
+          
+          [tool.mutmut]
           source_paths = ["core", "mt5"]
           pytest_add_cli_args_test_selection = ["tests"]
           also_copy = ["analysis", "scripts"]
           mutants_dir = ".mutmut-cache"
-          """,
-              encoding="utf-8",
-          )
+          """
+              )
           PY
           mutmut run
-          mutmut results
+          mutmut results --all=true > mutant-details.txt
+          cat mutant-details.txt
           mutmut export-cicd-stats
           python - <<'PY'
           import json
@@ -144,6 +148,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: batch01-mutation-evidence
-          path: .mutmut-cache/
+          path: |
+            .mutmut-cache/
+            mutant-details.txt
           if-no-files-found: warn
           include-hidden-files: true

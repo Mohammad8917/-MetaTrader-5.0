@@ -1,0 +1,15 @@
+[tool.ruff.lint]
+# TRY004 is reviewed as an API-contract decision; see docs/validation/RUFF_DECISIONS.md.
+select = [
+    "F401",
+    "I001",
+    "RUF022",
+    "TRY004",
+    "RUF007",
+    "BLE001",
+    "S110",
+    "PYI034",
+    "PYI036",
+    "RUF012",
+]
+ignore = ["TRY004"]

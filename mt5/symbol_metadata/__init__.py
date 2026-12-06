@@ -7,4 +7,8 @@ Python: 3.13.17+
 from mt5.symbol_metadata.discovery import SymbolDiscovery
 from mt5.symbol_metadata.models import SymbolMetadata
 
-__all__ = ["SymbolMetadata", "SymbolDiscovery"]
+# Public exports are alphabetically ordered; the export names themselves are unchanged.
+__all__ = [
+    "SymbolDiscovery",
+    "SymbolMetadata",
+]

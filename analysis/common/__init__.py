@@ -7,9 +7,10 @@ from analysis.common.indicators import (
     simple_moving_average,
 )
 
+# Public exports are alphabetically ordered; the export names themselves are unchanged.
 __all__ = [
     "average_true_range",
-    "simple_moving_average",
     "exponential_moving_average",
     "relative_strength_index",
+    "simple_moving_average",
 ]

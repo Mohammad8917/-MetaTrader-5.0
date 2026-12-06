@@ -6,15 +6,16 @@ from analysis.levels.reference_levels import ReferenceLevel, rolling_reference_l
 from analysis.levels.touches import Touch, find_touches
 from analysis.levels.zones import PriceZone, build_zones
 
+# Public exports are alphabetically ordered; the export names themselves are unchanged.
 __all__ = [
-    "PriceCluster",
-    "cluster_prices",
-    "Touch",
-    "find_touches",
-    "PriceZone",
-    "build_zones",
     "Breakout",
-    "detect_breakouts",
+    "PriceCluster",
+    "PriceZone",
     "ReferenceLevel",
+    "Touch",
+    "build_zones",
+    "cluster_prices",
+    "detect_breakouts",
+    "find_touches",
     "rolling_reference_levels",
 ]
