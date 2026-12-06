@@ -46,14 +46,23 @@ class SymbolDiscovery:
     def available_symbols(self) -> tuple[str, ...]:
         records = self._client.call("symbols_get")
         try:
+            iterator = iter(records)
+        except TypeError as exc:
+            raise MT5OperationError(
+                "MT5 symbols_get returned a non-iterable result"
+            ) from exc
+        except (OverflowError, OSError, RuntimeError, ValueError) as exc:
+            raise MT5OperationError(
+                "MT5 symbols_get failed while opening the symbol iterator"
+            ) from exc
+
+        try:
             names = {
                 name
-                for record in records
+                for record in iterator
                 if isinstance((name := getattr(record, "name", None)), str) and name
             }
-        except TypeError as exc:
-            raise MT5OperationError("MT5 symbols_get returned a non-iterable result") from exc
-        except (OverflowError, OSError, RuntimeError, ValueError) as exc:
+        except (OverflowError, OSError, RuntimeError, TypeError, ValueError) as exc:
             raise MT5OperationError(
                 "MT5 symbols_get failed while reading symbol records"
             ) from exc
