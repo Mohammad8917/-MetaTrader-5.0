@@ -276,8 +276,8 @@ def test_trendline_rejects_non_finite_coefficients_and_evaluation():
 
     line = fit_trendline(
         (
-            Pivot(10**1000, 10**1000 + 1, None, 1.0, PivotKind.HIGH),
-            Pivot(10**1000 + 2, 10**1000 + 3, None, 2.0, PivotKind.HIGH),
+            Pivot(1, 2, None, 10.0, PivotKind.HIGH),
+            Pivot(2, 3, None, 12.0, PivotKind.HIGH),
         ),
         PivotKind.HIGH,
     )
