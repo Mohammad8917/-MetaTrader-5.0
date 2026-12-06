@@ -264,3 +264,22 @@ def test_atr_rejects_unrepresentable_true_range_and_keeps_large_finite_range():
     )
     with pytest.raises(ValueError, match="True range exceeded"):
         average_true_range(extreme, 1)
+
+
+def test_trendline_rejects_non_finite_coefficients_and_evaluation():
+    extreme = (
+        Pivot(1, 2, None, -1e308, PivotKind.HIGH),
+        Pivot(2, 3, None, 1e308, PivotKind.HIGH),
+    )
+    with pytest.raises(ValueError, match="coefficients"):
+        fit_trendline(extreme, PivotKind.HIGH)
+
+    line = fit_trendline(
+        (
+            Pivot(10**1000, 10**1000 + 1, None, 1.0, PivotKind.HIGH),
+            Pivot(10**1000 + 2, 10**1000 + 3, None, 2.0, PivotKind.HIGH),
+        ),
+        PivotKind.HIGH,
+    )
+    with pytest.raises(ValueError, match="finite numeric range"):
+        line.value_at(10**1000)
