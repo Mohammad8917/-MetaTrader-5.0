@@ -139,3 +139,28 @@ def test_invalid_input_and_remaining_decision_paths():
     with pytest.raises(ValueError): fit_trendline(ps[:1],PivotKind.HIGH)
     line=fit_trendline(ps,PivotKind.HIGH)
     with pytest.raises(ValueError): line.value_at(True)
+
+def test_breakout_non_crossing_paths_at_both_zone_boundaries():
+    zone=build_zones(cluster_prices([10],0))[0]
+    bullish_approach=candles([(9,10,8,9),(10,11,9,10)])
+    bearish_approach=candles([(11,12,10,11),(10,11,9,10)])
+    assert detect_breakouts(bullish_approach,[zone])==()
+    assert detect_breakouts(bearish_approach,[zone])==()
+
+
+def test_touch_detection_empty_no_contact_and_tolerance_boundary():
+    assert find_touches([],10,0)==()
+    cs=candles([(11,12,10.5,11.5)])
+    assert find_touches(cs,10,0.5)==()
+    touches=find_touches(cs,10,1)
+    assert len(touches)==1 and touches[0].distance==1.0
+
+
+def test_trendline_rejects_duplicate_pivot_indices():
+    duplicate_indices=(
+        Pivot(1,2,None,10,PivotKind.HIGH),
+        Pivot(1,3,None,11,PivotKind.HIGH),
+    )
+    with pytest.raises(ValueError,match="indices must increase"):
+        fit_trendline(duplicate_indices,PivotKind.HIGH)
+
