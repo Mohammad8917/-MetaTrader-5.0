@@ -31,7 +31,7 @@ class SymbolDiscovery:
                 currency_profit=getattr(raw, "currency_profit", "") or "",
                 currency_margin=getattr(raw, "currency_margin", "") or "",
             )
-        except (AttributeError, TypeError, ValueError) as exc:
+        except Exception as exc:
             raise DataValidationError(
                 f"MT5 returned invalid metadata for symbol {requested_name!r}"
             ) from exc
@@ -46,4 +46,8 @@ class SymbolDiscovery:
             }
         except TypeError as exc:
             raise MT5OperationError("MT5 symbols_get returned a non-iterable result") from exc
+        except Exception as exc:
+            raise MT5OperationError(
+                "MT5 symbols_get failed while reading symbol records"
+            ) from exc
         return tuple(sorted(names))
