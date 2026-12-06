@@ -18,14 +18,14 @@ class Trendline:
 
     def value_at(self, index: int) -> float:
         if isinstance(index, bool) or not isinstance(index, int):
-            raise TypeError("index must be an integer")
+            raise ValueError("index must be integer")
         return self.slope * index + self.intercept
 
 
 def fit_trendline(pivots: Sequence[Pivot], kind: PivotKind) -> Trendline:
     """Fit the latest two pivots of the requested kind in ascending index order."""
     if not isinstance(kind, PivotKind):
-        raise TypeError("kind must be a PivotKind")
+        raise ValueError("kind must be PivotKind")
     if not isinstance(pivots, Sequence):
         raise TypeError("pivots must be a sequence of Pivot objects")
     if any(not isinstance(pivot, Pivot) for pivot in pivots):
