@@ -337,7 +337,7 @@ def test_context_manager_preserves_subclass_type(monkeypatch):
     install_api(monkeypatch, api)
 
     class SpecializedClient(MT5Client):
-        pass
+        """Concrete subclass used to verify the Self return contract."""
 
     with SpecializedClient() as entered:
         assert isinstance(entered, SpecializedClient)
