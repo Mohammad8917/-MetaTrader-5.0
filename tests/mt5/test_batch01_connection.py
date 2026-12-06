@@ -182,6 +182,8 @@ def test_reconnect_policy_validation_and_delay_edges():
     assert ReconnectPolicy(3, 1, 5, 1e308).delay_for(3) == 5
     for kwargs in ({"max_attempts": 0}, {"max_attempts": True},
                    {"initial_delay_seconds": -1}, {"max_delay_seconds": float("nan")},
+                   {"initial_delay_seconds": 10**1000}, {"max_delay_seconds": 10**1000},
+                   {"multiplier": 10**1000},
                    {"multiplier": 0}, {"multiplier": True}):
         with pytest.raises(ValueError):
             ReconnectPolicy(**kwargs)
