@@ -397,3 +397,45 @@ def test_symbol_discovery_chains_vendor_symbol_iteration_failures(monkeypatch):
     with pytest.raises(MT5OperationError, match="failed while reading") as captured:
         SymbolDiscovery(client).available_symbols()
     assert isinstance(captured.value.__cause__, RuntimeError)
+
+
+def test_client_retries_pending_shutdown_before_reinitialization(monkeypatch, caplog):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    client.connect()
+    original_shutdown = api.shutdown
+
+    def shutdown_failure():
+        api.shutdown_calls += 1
+        raise RuntimeError("temporary shutdown failure")
+
+    api.shutdown = shutdown_failure
+    with pytest.raises(MT5OperationError, match="shutdown failed"):
+        client.close()
+    assert not client.connected
+
+    api.shutdown = original_shutdown
+    with caplog.at_level("WARNING", logger="mt5.connection.client"):
+        client.connect()
+
+    assert api.shutdown_calls == 2
+    assert len(api.initialize_calls) == 2
+    assert client.connected
+
+
+def test_client_marks_shutdown_pending_after_health_check_failure(monkeypatch):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+    client.connect()
+    api.terminal = None
+
+    with pytest.raises(MT5UnavailableError, match="unavailable"):
+        client.require_connection()
+
+    api.terminal = SimpleNamespace(name="Terminal", build=5000)
+    client.connect()
+    assert api.shutdown_calls == 1
+    assert len(api.initialize_calls) == 2
+    assert client.connected
