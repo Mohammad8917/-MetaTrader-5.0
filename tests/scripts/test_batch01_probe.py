@@ -74,7 +74,7 @@ def test_probe_module_entry_point_exits_successfully(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["probe_mt5"])
 
     with pytest.raises(SystemExit) as raised:
-        runpy.run_path("scripts/probe_mt5.py", run_name="__main__")
+        runpy.run_module("scripts.probe_mt5", run_name="__main__", alter_sys=True)
 
     assert raised.value.code == 0
     assert "Entry Terminal" in capsys.readouterr().out
