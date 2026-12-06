@@ -12,7 +12,10 @@ from numbers import Real
 def from_epoch_seconds(value: Real) -> datetime:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError("Epoch timestamp must be a real number")
-    seconds = float(value)
+    try:
+        seconds = float(value)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise ValueError("Epoch timestamp must be a finite real number") from exc
     if not isfinite(seconds):
         raise ValueError("Epoch timestamp must be finite")
     try:
