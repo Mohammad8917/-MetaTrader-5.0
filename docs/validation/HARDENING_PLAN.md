@@ -103,10 +103,14 @@ Interpretation safeguards:
 - Tightened typing for context-manager self return and epoch-time numeric inputs.
 - Added regression coverage for logging, cleanup failures, exception chaining, subclass context-manager behavior, finite values, and one-shot iterator rejection.
 - Declared the test fake's shared instance registry explicitly as a `ClassVar`.
+- Hardened canonical numeric contract conversion so oversized `Real` values that raise during `float()` conversion are normalized to the documented `ValueError` contract rather than leaking `OverflowError`.
+- Hardened epoch-second conversion with the same overflow-safe conversion boundary.
+- Added regression cases using very large `Fraction` values for both canonical candle validation and epoch conversion; existing finite-number and epoch-range behavior remains covered.
 
 ### Validation status
 
-- A focused, isolated validation harness completed with **12 passed**.
+- A focused, isolated validation harness completed with **12 passed** (this harness predates the latest overflow-hardening edits and does not validate those edits).
+- The latest overflow-hardening changes and regression tests are committed, but have **not yet been executed** in the full repository test environment.
 - The full repository pytest suite, the current KIT Ruff run, and the current KIT coverage run have **not yet been executed against this branch**.
 - GitHub Actions reported no push-triggered workflow run for the reviewed head.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
