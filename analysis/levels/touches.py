@@ -30,11 +30,11 @@ def find_touches(
     inputs outside the finite, non-negative domain.
     """
     if isinstance(level, bool) or not isinstance(level, Real):
-        raise TypeError("level must be a real number")
+        raise ValueError("level must be numeric")
     if isinstance(tolerance, bool) or not isinstance(tolerance, Real):
-        raise TypeError("tolerance must be a real number")
+        raise ValueError("tolerance must be numeric")
     if not isinstance(wick_based, bool):
-        raise TypeError("wick_based must be boolean")
+        raise ValueError("wick_based must be boolean")
     if not isinstance(candles, Sequence):
         raise TypeError("candles must be a sequence of Candle objects")
     if any(not isinstance(candle, Candle) for candle in candles):
