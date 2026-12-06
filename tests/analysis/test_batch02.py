@@ -233,7 +233,7 @@ def test_indicators_handle_large_finite_values_without_intermediate_overflow():
     assert relative_strength_index([-1e308, 1e308, -1e308], 1) == (
         None,
         100.0,
-        50.0,
+        0.0,
     )
     with pytest.raises(ValueError, match="finite"):
         simple_moving_average([10**1000], 1)
