@@ -364,3 +364,36 @@ def test_context_manager_propagates_cleanup_failure_without_body_exception(monke
 
     assert api.shutdown_calls == 1
     assert not client.connected
+
+
+def test_symbol_discovery_chains_vendor_record_access_failures(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client()
+    client.connect()
+
+    class BrokenMetadata:
+        @property
+        def name(self):
+            raise RuntimeError("vendor metadata accessor failed")
+
+    api.symbol = BrokenMetadata()
+    with pytest.raises(DataValidationError, match="invalid metadata") as captured:
+        SymbolDiscovery(client).discover("EURUSD")
+    assert isinstance(captured.value.__cause__, RuntimeError)
+
+
+def test_symbol_discovery_chains_vendor_symbol_iteration_failures(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client()
+    client.connect()
+
+    class BrokenSymbols:
+        def __iter__(self):
+            raise RuntimeError("vendor symbol iterator failed")
+
+    api.symbols = BrokenSymbols()
+    with pytest.raises(MT5OperationError, match="failed while reading") as captured:
+        SymbolDiscovery(client).available_symbols()
+    assert isinstance(captured.value.__cause__, RuntimeError)
