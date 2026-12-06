@@ -276,6 +276,15 @@ def test_trendline_rejects_non_finite_coefficients_and_evaluation():
     with pytest.raises(ValueError, match="coefficients"):
         fit_trendline(extreme, PivotKind.HIGH)
 
+    with pytest.raises(ValueError, match="coefficients"):
+        fit_trendline(
+            (
+                Pivot(0, 1, None, 1.0, PivotKind.HIGH),
+                Pivot(10**1000, 10**1000 + 1, None, 2.0, PivotKind.HIGH),
+            ),
+            PivotKind.HIGH,
+        )
+
     line = fit_trendline(
         (
             Pivot(1, 2, None, 10.0, PivotKind.HIGH),
