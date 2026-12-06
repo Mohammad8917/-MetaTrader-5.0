@@ -3,6 +3,7 @@ name: Batch 01 Frozen-Code Tests
 on:
   push:
     branches:
+      - main
       - test/phase1-batch01-coverage
   pull_request:
     branches:
