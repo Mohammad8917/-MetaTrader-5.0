@@ -1,6 +1,7 @@
 """Batch 01 tests for immutable core contracts, events, errors and statuses."""
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
+from fractions import Fraction
 
 import pytest
 
@@ -41,6 +42,7 @@ def test_candle_utc_conversion_and_immutability():
     {"timestamp": datetime(2026, 1, 1), "open": 1, "high": 2, "low": 0, "close": 1},
     {"timestamp": T0, "open": True, "high": 2, "low": 0, "close": 1},
     {"timestamp": T0, "open": float("nan"), "high": 2, "low": 0, "close": 1},
+    {"timestamp": T0, "open": Fraction(10**1000, 1), "high": 2, "low": 0, "close": 1},
     {"timestamp": T0, "open": 1, "high": 0, "low": 0, "close": 1},
     {"timestamp": T0, "open": 1, "high": 2, "low": 2, "close": 1},
     {"timestamp": T0, "open": 1, "high": 2, "low": 0, "close": 1, "spread": -1},
