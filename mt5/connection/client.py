@@ -11,7 +11,7 @@ import importlib
 import logging
 from threading import RLock
 from types import ModuleType, TracebackType
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
 from core.errors import MT5OperationError, MT5UnavailableError
 
@@ -160,7 +160,7 @@ class MT5Client:
                 except Exception as exc:
                     raise MT5OperationError("MT5 terminal shutdown failed") from exc
 
-    def __enter__(self) -> MT5Client:
+    def __enter__(self) -> Self:
         self.connect()
         return self
 
