@@ -282,8 +282,7 @@ def test_client_reconnect_continues_when_stale_shutdown_raises(monkeypatch, capl
 
     api.terminal_info = terminal_failure
     api.shutdown = shutdown_failure
-    with caplog.at_level("WARNING", logger="mt5.connection.client"):
-        client.connect()
+    client.connect()
 
     assert "health check raised during reconnect" in caplog.text
     assert "shutdown failed during stale-session recovery" in caplog.text
