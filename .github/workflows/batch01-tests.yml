@@ -50,18 +50,28 @@ jobs:
           --cov-fail-under=95
       - name: Ruff audit — frozen production paths
         if: always()
-        run: >-
-          ruff check core mt5 analysis
-          --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012
-          --output-format=full
-          --statistics
+        run: |
+          set +e
+          ruff check core mt5 analysis --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012 --output-format=full
+          detail_status=$?
+          ruff check core mt5 analysis --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012 --statistics
+          stats_status=$?
+          set -e
+          if [ "$detail_status" -ne 0 ] || [ "$stats_status" -ne 0 ]; then
+            exit 1
+          fi
       - name: Ruff audit — editable tests and scripts
         if: always()
-        run: >-
-          ruff check tests scripts
-          --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012
-          --output-format=full
-          --statistics
+        run: |
+          set +e
+          ruff check tests scripts --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012 --output-format=full
+          detail_status=$?
+          ruff check tests scripts --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012 --statistics
+          stats_status=$?
+          set -e
+          if [ "$detail_status" -ne 0 ] || [ "$stats_status" -ne 0 ]; then
+            exit 1
+          fi
       - name: Run non-destructive dead-code inventory
         if: always()
         run: >-
@@ -88,6 +98,7 @@ jobs:
               """[tool.mutmut]
           source_paths = ["core", "mt5"]
           pytest_add_cli_args_test_selection = ["tests"]
+          also_copy = ["analysis", "scripts"]
           mutants_dir = ".mutmut-cache"
           """,
               encoding="utf-8",
