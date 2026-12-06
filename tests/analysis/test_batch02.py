@@ -173,3 +173,9 @@ def test_touch_detection_rejects_non_candle_records():
     with pytest.raises(TypeError,match="candles must contain Candle"):
         find_touches([object()],10,0)
 
+def test_breakouts_reject_non_chronological_candles():
+    zone=build_zones(cluster_prices([10],0))[0]
+    ordered=candles([(9,10,8,9),(10,11,9,10)])
+    with pytest.raises(ValueError,match="chronological"):
+        detect_breakouts(tuple(reversed(ordered)),[zone])
+
