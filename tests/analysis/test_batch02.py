@@ -332,3 +332,107 @@ def test_liquidity_sweeps_reject_invalid_sequences_and_unrepresentable_overshoot
             candles([(1, 2, 0, 1)]),
             [EqualLevel(PivotKind.HIGH, float("nan"), (1, 2), 0.0)],
         )
+
+
+def test_analysis_numeric_and_collection_contract_edges():
+    cs = candles([(10, 12, 9, 11), (11, 13, 10, 12), (12, 14, 11, 13)])
+    with pytest.raises(TypeError, match="sequence"):
+        average_true_range(iter(cs), 1)
+    with pytest.raises(ValueError, match="finite"):
+        simple_moving_average([True], 1)
+    assert simple_moving_average([1.0, 2.0], 1) == (1.0, 2.0)
+    assert relative_strength_index([0.0, 0.0, 0.0], 1) == (
+        None,
+        50.0,
+        50.0,
+    )
+    assert relative_strength_index([1.0, 2.0, 1.5, 2.5], 2)[-1] == pytest.approx(
+        75.0
+    )
+    with pytest.raises(ValueError, match="finite"):
+        cluster_prices([float("inf")], 0)
+    with pytest.raises(TypeError, match="sequence"):
+        detect_breakouts(cs, iter([PriceZone(10, 11, 10.5, 2)]))
+    with pytest.raises(TypeError, match="sequence"):
+        find_equal_levels(iter(()), 0.1)
+    with pytest.raises(ValueError, match="finite"):
+        find_equal_levels((), True)
+
+
+def test_zone_builder_rejects_malformed_cluster_contracts():
+    with pytest.raises(ValueError, match="padding"):
+        build_zones([], True)
+    with pytest.raises(TypeError, match="sequence"):
+        build_zones(iter(()))
+
+    with pytest.raises(ValueError, match="lower bound"):
+        build_zones([PriceCluster(1.0, (1.0,), 2.0, 1.0)])
+
+    with pytest.raises(ValueError, match="finite numbers"):
+        build_zones([PriceCluster(1.0, (1.0,), True, 1.0)])
+
+    with pytest.raises(ValueError, match="finite"):
+        build_zones([PriceCluster(1.0, (1.0,), 1.0, float("inf"))])
+
+    class UnrepresentablePrice:
+        def __float__(self):
+            raise OverflowError("price cannot be represented")
+
+    with pytest.raises(ValueError, match="finite numbers"):
+        build_zones([PriceCluster(1.0, (1.0,), UnrepresentablePrice(), 1.0)])
+
+
+def test_liquidity_sweep_validates_level_contract_and_sell_side_overflow():
+    cs = candles([(5.5, 6.0, 4.0, 5.5)])
+    with pytest.raises(ValueError, match="kind must be PivotKind"):
+        detect_liquidity_sweeps(
+            cs,
+            [EqualLevel("low", 5.0, (1, 2), 0.1)],
+        )
+    with pytest.raises(ValueError, match="price must be finite"):
+        detect_liquidity_sweeps(
+            cs,
+            [EqualLevel(PivotKind.LOW, True, (1, 2), 0.1)],
+        )
+
+    extreme_candles = (
+        Candle(
+            datetime(2026, 1, 1, tzinfo=UTC),
+            1e308,
+            1e308,
+            -1e308,
+            1e308,
+        ),
+    )
+    extreme_low = EqualLevel(PivotKind.LOW, 9e307, (1, 2), 0.0)
+    with pytest.raises(ValueError, match="overshoot must remain finite"):
+        detect_liquidity_sweeps(extreme_candles, [extreme_low])
+
+
+def test_trend_classifier_covers_bearish_and_sideways_decisions():
+    bearish = (
+        Pivot(1, 2, None, 14, PivotKind.HIGH),
+        Pivot(2, 3, None, 10, PivotKind.LOW),
+        Pivot(3, 4, None, 12, PivotKind.HIGH),
+        Pivot(4, 5, None, 8, PivotKind.LOW),
+        Pivot(5, 6, None, 10, PivotKind.HIGH),
+        Pivot(6, 7, None, 6, PivotKind.LOW),
+    )
+    assert classify_trend(bearish).trend is Trend.BEARISH
+
+    sideways = (
+        Pivot(1, 2, None, 10, PivotKind.HIGH),
+        Pivot(2, 3, None, 5, PivotKind.LOW),
+        Pivot(3, 4, None, 10, PivotKind.HIGH),
+        Pivot(4, 5, None, 5, PivotKind.LOW),
+        Pivot(5, 6, None, 10, PivotKind.HIGH),
+        Pivot(6, 7, None, 5, PivotKind.LOW),
+    )
+    assert classify_trend(sideways).trend is Trend.SIDEWAYS
+
+
+def test_trendline_rejects_non_sequence_inputs():
+    with pytest.raises(TypeError, match="sequence"):
+        fit_trendline(iter(()), PivotKind.HIGH)
+    with pytest.raises(TypeError, match="Pivot objects"):
+        fit_trendline([object()], PivotKind.HIGH)
