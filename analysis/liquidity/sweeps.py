@@ -57,11 +57,19 @@ def detect_liquidity_sweeps(
     events: list[LiquiditySweep] = []
     for index, candle in enumerate(candles):
         for reference, price in normalized_levels:
-            if reference.kind is PivotKind.HIGH and candle.high > price and candle.close < price:
+            if (
+                reference.kind is PivotKind.HIGH
+                and candle.high > price
+                and candle.close < price
+            ):
                 extreme = candle.high
                 direction = "buy_side"
                 overshoot = extreme - price
-            elif reference.kind is PivotKind.LOW and candle.low < price and candle.close > price:
+            elif (
+                reference.kind is PivotKind.LOW
+                and candle.low < price
+                and candle.close > price
+            ):
                 extreme = candle.low
                 direction = "sell_side"
                 overshoot = price - extreme
