@@ -393,7 +393,7 @@ def test_symbol_discovery_chains_vendor_symbol_iteration_failures(monkeypatch):
             raise RuntimeError("vendor symbol iterator failed")
 
     api.symbols = BrokenSymbols()
-    with pytest.raises(MT5OperationError, match="failed while reading") as captured:
+    with pytest.raises(MT5OperationError, match="opening the symbol iterator") as captured:
         SymbolDiscovery(client).available_symbols()
     assert isinstance(captured.value.__cause__, RuntimeError)
 
@@ -438,3 +438,20 @@ def test_client_marks_shutdown_pending_after_health_check_failure(monkeypatch):
     assert api.shutdown_calls == 1
     assert len(api.initialize_calls) == 2
     assert client.connected
+
+
+def test_symbol_discovery_classifies_record_type_errors_separately(monkeypatch):
+    api = FakeApi()
+    install_api(monkeypatch, api)
+    client = MT5Client()
+    client.connect()
+
+    class BrokenSymbolRecord:
+        @property
+        def name(self):
+            raise TypeError("vendor symbol field failed")
+
+    api.symbols = [BrokenSymbolRecord()]
+    with pytest.raises(MT5OperationError, match="failed while reading") as captured:
+        SymbolDiscovery(client).available_symbols()
+    assert isinstance(captured.value.__cause__, TypeError)
