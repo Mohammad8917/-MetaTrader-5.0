@@ -125,11 +125,15 @@ class MT5Client:
             except Exception as exc:
                 self._connected = False
                 self._shutdown_pending = True
-                raise MT5UnavailableError("MT5 initialization raised an exception") from exc
+                raise MT5UnavailableError(
+                    "MT5 initialization raised an exception"
+                ) from exc
             if not initialized:
                 self._connected = False
                 self._shutdown_pending = True
-                raise MT5UnavailableError(f"MT5 initialize failed: {self._last_error(api)}")
+                raise MT5UnavailableError(
+                    f"MT5 initialize failed: {self._last_error(api)}"
+                )
             self._connected = True
 
     def require_connection(self) -> ModuleType:
@@ -146,12 +150,19 @@ class MT5Client:
             if terminal is None:
                 self._connected = False
                 self._shutdown_pending = True
-                raise MT5UnavailableError(f"MT5 terminal is unavailable: {self._last_error(api)}")
+                raise MT5UnavailableError(
+                    f"MT5 terminal is unavailable: {self._last_error(api)}"
+                )
             return api
 
     def call(self, operation: str, *args: Any, **kwargs: Any) -> Any:
-        if not isinstance(operation, str) or operation not in self._READ_ONLY_OPERATIONS:
-            raise MT5OperationError(f"Unsupported or non-read-only MT5 operation: {operation!r}")
+        if (
+            not isinstance(operation, str)
+            or operation not in self._READ_ONLY_OPERATIONS
+        ):
+            raise MT5OperationError(
+                f"Unsupported or non-read-only MT5 operation: {operation!r}"
+            )
         with self._lock:
             api = self.require_connection()
             method = getattr(api, operation, None)
@@ -165,7 +176,8 @@ class MT5Client:
                 ) from exc
             if result is None:
                 raise MT5OperationError(
-                    f"MT5 operation {operation!r} returned no data: {self._last_error(api)}"
+                    f"MT5 operation {operation!r} returned no data: "
+                    f"{self._last_error(api)}"
                 )
             return result
 
