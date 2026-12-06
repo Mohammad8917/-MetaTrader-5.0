@@ -31,7 +31,14 @@ class SymbolDiscovery:
                 currency_profit=getattr(raw, "currency_profit", "") or "",
                 currency_margin=getattr(raw, "currency_margin", "") or "",
             )
-        except (AttributeError, OverflowError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        except (
+            AttributeError,
+            OverflowError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as exc:
             raise DataValidationError(
                 f"MT5 returned invalid metadata for symbol {requested_name!r}"
             ) from exc
