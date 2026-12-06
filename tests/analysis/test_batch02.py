@@ -225,3 +225,19 @@ def test_equal_levels_reject_non_finite_inputs_and_use_stable_mean():
     )
     with pytest.raises(ValueError, match="finite"):
         find_equal_levels(invalid, 0)
+
+
+def test_indicators_handle_large_finite_values_without_intermediate_overflow():
+    assert simple_moving_average([1e308, 1e308], 2) == (None, 1e308)
+    assert exponential_moving_average([1e308, 1e308], 2) == (None, 1e308)
+    assert relative_strength_index([-1e308, 1e308, -1e308], 1) == (
+        None,
+        100.0,
+        50.0,
+    )
+    with pytest.raises(ValueError, match="finite"):
+        simple_moving_average([10**1000], 1)
+    with pytest.raises(ValueError, match="finite"):
+        exponential_moving_average([10**1000], 1)
+    with pytest.raises(ValueError, match="finite"):
+        relative_strength_index([10**1000, 1], 1)
