@@ -2,6 +2,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import isfinite
+from numbers import Integral, Real
 
 from analysis.levels.clustering import PriceCluster
 
@@ -12,6 +13,32 @@ class PriceZone:
     upper: float
     center: float
     observations: int
+
+    def __post_init__(self) -> None:
+        for field_name in ("lower", "upper", "center"):
+            value = getattr(self, field_name)
+            if isinstance(value, bool) or not isinstance(value, Real):
+                raise ValueError(f"{field_name} must be a finite real number")
+            try:
+                normalized = float(value)
+            except (OverflowError, TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"{field_name} must be a finite real number"
+                ) from exc
+            if not isfinite(normalized):
+                raise ValueError(f"{field_name} must be finite")
+            object.__setattr__(self, field_name, normalized)
+        if self.lower > self.upper:
+            raise ValueError("zone lower bound cannot exceed upper bound")
+        if not self.lower <= self.center <= self.upper:
+            raise ValueError("zone center must lie within its bounds")
+        if (
+            isinstance(self.observations, bool)
+            or not isinstance(self.observations, Integral)
+            or self.observations < 1
+        ):
+            raise ValueError("zone observations must be a positive integer")
+        object.__setattr__(self, "observations", int(self.observations))
 
 
 def build_zones(
