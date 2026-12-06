@@ -454,3 +454,38 @@ def test_symbol_discovery_classifies_record_type_errors_separately(monkeypatch):
     with pytest.raises(MT5OperationError, match="failed while reading") as captured:
         SymbolDiscovery(client).available_symbols()
     assert isinstance(captured.value.__cause__, TypeError)
+
+
+@pytest.mark.parametrize("failure_mode", ["false", "exception"])
+def test_client_retries_shutdown_after_initialization_failure(
+    monkeypatch,
+    failure_mode,
+):
+    api = FakeApi()
+    client = MT5Client()
+    install_api(monkeypatch, api)
+
+    if failure_mode == "false":
+        api.initialized = False
+        with pytest.raises(MT5UnavailableError, match="initialize failed"):
+            client.connect()
+    else:
+        def initialize_failure(**kwargs):
+            api.initialize_calls.append(kwargs)
+            raise RuntimeError("initialization transport failure")
+
+        api.initialize = initialize_failure
+        with pytest.raises(MT5UnavailableError, match="initialization raised"):
+            client.connect()
+
+    assert not client.connected
+    api.initialized = True
+    api.initialize = lambda **kwargs: (
+        api.initialize_calls.append(kwargs) or True
+    )
+
+    client.connect()
+
+    assert api.shutdown_calls == 1
+    assert len(api.initialize_calls) == 2
+    assert client.connected
