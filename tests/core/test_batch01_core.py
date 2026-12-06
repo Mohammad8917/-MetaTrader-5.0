@@ -108,6 +108,14 @@ def test_domain_event_normalizes_and_recursively_freezes_payload():
     assert len(event.payload["nested"]["items"]) == 2
 
 
+def test_domain_event_rejects_aware_datetime_outside_utc_range():
+    from datetime import timezone
+
+    unrepresentable = datetime.min.replace(tzinfo=timezone(timedelta(hours=1)))
+    with pytest.raises(ValueError):
+        DomainEvent("quote.updated", occurred_at=unrepresentable)
+
+
 @pytest.mark.parametrize("kwargs", [
     {"event_type": ""}, {"event_type": 1}, {"event_id": ""},
     {"payload": []}, {"occurred_at": "now"},
