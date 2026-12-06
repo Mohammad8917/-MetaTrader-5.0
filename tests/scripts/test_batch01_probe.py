@@ -1,4 +1,6 @@
 """Batch 01 tests for the read-only MT5 terminal probe CLI."""
+import runpy
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -61,3 +63,19 @@ def test_probe_missing_terminal_info_attributes_use_unknown(monkeypatch, capsys)
     monkeypatch.setattr(probe_mt5, "MT5Client", Sparse)
     assert probe_mt5.main([]) == 0
     assert "terminal=unknown" in capsys.readouterr().out
+
+def test_probe_module_entry_point_exits_successfully(monkeypatch, capsys):
+    api = SimpleNamespace(
+        initialize=lambda **kwargs: True,
+        terminal_info=lambda: SimpleNamespace(name="Entry Terminal", build=6001),
+        shutdown=lambda: None,
+    )
+    monkeypatch.setitem(sys.modules, "MetaTrader5", api)
+    monkeypatch.setattr(sys, "argv", ["probe_mt5"])
+
+    with pytest.raises(SystemExit) as raised:
+        runpy.run_path("scripts/probe_mt5.py", run_name="__main__")
+
+    assert raised.value.code == 0
+    assert "Entry Terminal" in capsys.readouterr().out
+
