@@ -445,3 +445,24 @@ def test_trend_classifier_rejects_out_of_order_confirmation_indices():
     )
     with pytest.raises(ValueError, match="ordered by confirmation index"):
         classify_trend(pivots)
+
+
+def test_structure_breaks_reject_unordered_candles_and_pivot_history():
+    ordered_candles = candles([(10, 11, 9, 10), (10, 12, 9, 11)])
+    reversed_candles = tuple(reversed(ordered_candles))
+    with pytest.raises(ValueError, match="candles must be chronological"):
+        detect_structure_breaks(reversed_candles, ())
+
+    unordered_pivots = (
+        Pivot(1, 3, None, 10, PivotKind.HIGH),
+        Pivot(2, 2, None, 9, PivotKind.LOW),
+    )
+    with pytest.raises(ValueError, match="ordered by confirmation index"):
+        detect_structure_breaks(ordered_candles, unordered_pivots)
+
+    duplicate_pivots = (
+        Pivot(1, 2, None, 10, PivotKind.HIGH),
+        Pivot(1, 3, None, 11, PivotKind.HIGH),
+    )
+    with pytest.raises(ValueError, match="pairs must be unique"):
+        detect_structure_breaks(ordered_candles, duplicate_pivots)
