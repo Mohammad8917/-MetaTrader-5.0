@@ -33,9 +33,16 @@ def _non_negative_integer(value: object, field_name: str) -> int:
 def _utc_datetime(value: object, field_name: str) -> datetime:
     if not isinstance(value, datetime):
         raise ValueError(f"{field_name} must be a datetime")
-    if value.tzinfo is None or value.utcoffset() is None:
+    try:
+        offset = value.utcoffset()
+    except (OverflowError, OSError, TypeError, ValueError) as exc:
+        raise ValueError(f"{field_name} has an invalid timezone offset") from exc
+    if value.tzinfo is None or offset is None:
         raise ValueError(f"{field_name} must be timezone-aware")
-    return value.astimezone(UTC)
+    try:
+        return value.astimezone(UTC)
+    except (OverflowError, OSError, TypeError, ValueError) as exc:
+        raise ValueError(f"{field_name} cannot be represented in UTC") from exc
 
 
 @dataclass(frozen=True, slots=True)
