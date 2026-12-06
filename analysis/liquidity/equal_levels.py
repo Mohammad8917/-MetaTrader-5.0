@@ -45,6 +45,9 @@ def find_equal_levels(
         raise TypeError("pivots must be a sequence of Pivot objects")
     if any(not isinstance(pivot, Pivot) for pivot in pivots):
         raise TypeError("pivots must contain Pivot objects")
+    pivot_keys = [(pivot.index, pivot.kind) for pivot in pivots]
+    if len(set(pivot_keys)) != len(pivot_keys):
+        raise ValueError("pivot index and kind pairs must be unique")
 
     prices = {
         id(pivot): _finite_number(pivot.price, "pivot price")
