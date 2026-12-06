@@ -1,0 +1,56 @@
+name: Batch 01 Frozen-Code Tests
+
+on:
+  push:
+    branches:
+      - main
+      - test/phase1-batch01-coverage
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "core/**"
+      - "mt5/**"
+      - "scripts/probe_mt5.py"
+      - "tests/core/**"
+      - "tests/mt5/**"
+      - "tests/scripts/**"
+      - "tests/analysis/test_batch02.py"
+      - ".github/workflows/batch01-tests.yml"
+
+jobs:
+  batch01:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest pytest-cov
+      - name: Run frozen-code and analysis regression tests
+        run: >-
+          python -m pytest
+          tests/core/test_batch01_core.py
+          tests/mt5/test_batch01_market_data.py
+          tests/mt5/test_batch01_connection.py
+          tests/scripts/test_batch01_probe.py
+          tests/analysis/test_batch02.py
+          --strict-config
+          --strict-markers
+          --tb=long
+          --cov=core
+          --cov=mt5
+          --cov=analysis
+          --cov=scripts.probe_mt5
+          --cov-branch
+          --cov-report=term-missing
+          --cov-report=xml:coverage.xml
+          --cov-fail-under=95
+      - name: Upload coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: batch01-coverage
+          path: coverage.xml
+          if-no-files-found: warn
