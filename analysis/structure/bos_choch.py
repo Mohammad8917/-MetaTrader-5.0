@@ -4,8 +4,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from analysis.swings.pivots import Pivot, PivotKind
 from analysis.structure.trend import Trend
+from analysis.swings.pivots import Pivot, PivotKind
 from core.contracts import Candle
 
 

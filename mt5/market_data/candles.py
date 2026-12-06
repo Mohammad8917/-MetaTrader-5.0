@@ -4,6 +4,7 @@ Responsibility: map one or more MT5 OHLCV records into Candle contracts only.
 Version: v1.00
 Python: 3.13.17+
 """
+
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping

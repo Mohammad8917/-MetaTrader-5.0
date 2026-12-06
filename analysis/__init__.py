@@ -13,7 +13,11 @@ from analysis.levels.touches import Touch, find_touches
 from analysis.levels.zones import PriceZone, build_zones
 from analysis.liquidity.equal_levels import EqualLevel, find_equal_levels
 from analysis.liquidity.sweeps import LiquiditySweep, detect_liquidity_sweeps
-from analysis.structure.bos_choch import BreakKind, StructureBreak, detect_structure_breaks
+from analysis.structure.bos_choch import (
+    BreakKind,
+    StructureBreak,
+    detect_structure_breaks,
+)
 from analysis.structure.trend import Trend, TrendAssessment, classify_trend
 from analysis.swings.pivots import Pivot, PivotKind, detect_pivots
 from analysis.trendlines.trendline import Trendline, fit_trendline

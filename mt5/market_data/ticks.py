@@ -4,6 +4,7 @@ Responsibility: map MT5 tick records into Tick contracts, preserving millisecond
 Version: v1.00
 Python: 3.13.17+
 """
+
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping

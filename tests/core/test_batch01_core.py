@@ -1,4 +1,5 @@
 """Batch 01 tests for immutable core contracts, events, errors and statuses."""
+
 from datetime import UTC, datetime, timedelta, timezone
 from enum import StrEnum
 from fractions import Fraction
@@ -7,8 +8,11 @@ import pytest
 
 from core.contracts import Candle, SymbolMetadata, Tick
 from core.errors import (
-    ApplicationError, ConfigurationError, DataValidationError,
-    MT5OperationError, MT5UnavailableError,
+    ApplicationError,
+    ConfigurationError,
+    DataValidationError,
+    MT5OperationError,
+    MT5UnavailableError,
 )
 from core.events import DomainEvent
 from core.status import ComponentStatus

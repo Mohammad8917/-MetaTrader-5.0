@@ -1,4 +1,5 @@
 """Batch 01 tests for the read-only MT5 terminal probe CLI."""
+
 import runpy
 import sys
 from types import SimpleNamespace
@@ -6,7 +7,7 @@ from typing import ClassVar
 
 import pytest
 
-from core.errors import MT5UnavailableError, MT5OperationError
+from core.errors import MT5OperationError, MT5UnavailableError
 from scripts import probe_mt5
 
 
