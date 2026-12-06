@@ -2,6 +2,7 @@
 import runpy
 import sys
 from types import SimpleNamespace
+from typing import ClassVar
 
 import pytest
 
@@ -10,7 +11,7 @@ from scripts import probe_mt5
 
 
 class FakeClient:
-    instances = []
+    instances: ClassVar[list[FakeClient]] = []
     def __init__(self, *, terminal_path=None):
         self.terminal_path = terminal_path
         self.closed = False
