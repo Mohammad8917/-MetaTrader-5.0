@@ -111,6 +111,12 @@ Interpretation safeguards:
 - Added regression coverage for oversized adaptive growth factors, arbitrary-precision lookback growth, and aware datetimes whose UTC conversion falls outside Python's supported datetime range.
 - Hardened the standalone MT5 `to_utc` utility so exceptions from timezone-offset evaluation and UTC conversion boundaries are normalized to `ValueError`; added a regression case for an aware datetime that cannot be represented in UTC.
 - Hardened `ReconnectPolicy` numeric configuration by converting accepted integer/float values through an overflow-safe boundary, checking finiteness after conversion, and storing the normalized float representation; added regression cases for oversized integer delay and multiplier values.
+- Hardened analysis price clustering and equal-liquidity grouping against oversized integer conversion, non-finite tolerance/price inputs, and intermediate-sum overflow; stable means preserve finite results for large same-sign prices.
+- Hardened price-zone construction to validate finite padding and source bounds and reject non-finite derived boundaries.
+- Hardened SMA/EMA/RSI numeric input conversion and intermediate calculations. SMA retains linear-time rolling updates; RSI normalizes its input scale before differencing to avoid overflow on large finite values.
+- Hardened ATR true-range and Wilder smoothing arithmetic so unrepresentable ranges fail explicitly rather than returning infinity.
+- Hardened trendline fitting and evaluation to reject non-finite coefficients and values caused by arithmetic overflow.
+- Hardened symbol metadata adapters to translate expected vendor record-access and iteration failures into domain exceptions while preserving the original exception as the cause; regression tests cover both property-access and iterator failures.
 
 ### Validation status
 
