@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install test and inventory dependencies
-        run: python -m pip install --upgrade pip pytest pytest-cov vulture==2.16
+        run: python -m pip install --upgrade pip pytest pytest-cov vulture==2.16 ruff==0.17.6 mutmut==3.10.0
       - name: Run frozen-code and analysis regression tests
         run: >-
           python -m pytest
@@ -48,7 +48,22 @@ jobs:
           --cov-report=term-missing
           --cov-report=xml:coverage.xml
           --cov-fail-under=95
+      - name: Ruff audit — frozen production paths
+        if: always()
+        run: >-
+          ruff check core mt5 analysis
+          --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012
+          --output-format=full
+          --statistics
+      - name: Ruff audit — editable tests and scripts
+        if: always()
+        run: >-
+          ruff check tests scripts
+          --select F401,I001,RUF022,TRY004,RUF007,BLE001,S110,PYI034,PYI036,RUF012
+          --output-format=full
+          --statistics
       - name: Run non-destructive dead-code inventory
+        if: always()
         run: >-
           vulture .
           --min-confidence 80
@@ -60,4 +75,31 @@ jobs:
         with:
           name: batch01-coverage
           path: coverage.xml
+          if-no-files-found: warn
+
+      - name: Run scoped mutation testing for core and MT5
+        if: always()
+        timeout-minutes: 60
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          Path("pyproject.toml").write_text(
+              """[tool.mutmut]
+          source_paths = ["core", "mt5"]
+          pytest_add_cli_args_test_selection = ["tests"]
+          mutants_dir = ".mutmut-cache"
+          """,
+              encoding="utf-8",
+          )
+          PY
+          mutmut run
+          mutmut results
+          mutmut export-cicd-stats
+      - name: Upload mutation testing evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: batch01-mutation-evidence
+          path: .mutmut-cache/
           if-no-files-found: warn
