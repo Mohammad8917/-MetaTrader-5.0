@@ -106,11 +106,14 @@ Interpretation safeguards:
 - Hardened canonical numeric contract conversion so oversized `Real` values that raise during `float()` conversion are normalized to the documented `ValueError` contract rather than leaking `OverflowError`.
 - Hardened epoch-second conversion with the same overflow-safe conversion boundary.
 - Added regression cases using very large `Fraction` values for both canonical candle validation and epoch conversion; existing finite-number and epoch-range behavior remains covered.
+- Hardened `AdaptiveLookback` so an oversized integer `growth_factor` cannot leak `OverflowError` from `math.isfinite`; accepted integer factors are normalized to the declared float representation.
+- Hardened UTC normalization in canonical Candle/Tick contracts and DomainEvent envelopes so valid-but-unrepresentable aware datetimes fail through the documented `ValueError` boundary instead of leaking platform datetime conversion exceptions.
+- Added regression coverage for oversized adaptive growth factors and aware datetimes whose UTC conversion falls outside Python's supported datetime range.
 
 ### Validation status
 
 - A focused, isolated validation harness completed with **12 passed** (this harness predates the latest overflow-hardening edits and does not validate those edits).
-- The latest overflow-hardening changes and regression tests are committed, but have **not yet been executed** in the full repository test environment.
+- The latest numeric-overflow, adaptive-lookback, and UTC-boundary hardening changes and regression tests are committed, but have **not yet been executed** in the full repository test environment.
 - The full repository pytest suite, the current KIT Ruff run, and the current KIT coverage run have **not yet been executed against this branch**.
 - GitHub Actions reported no push-triggered workflow run for the reviewed head.
 - Phase 2 remains IN PROGRESS; no overall hardening PASS is claimed.
