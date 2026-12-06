@@ -1,8 +1,8 @@
 """Regression tests for the repository's explicit Ruff decisions."""
 
+import tomllib
 from importlib import import_module
 from pathlib import Path
-import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 

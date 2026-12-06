@@ -102,7 +102,7 @@ jobs:
           [tool.mutmut]
           source_paths = ["core", "mt5"]
           pytest_add_cli_args_test_selection = ["tests"]
-          also_copy = ["analysis", "scripts"]
+          also_copy = ["analysis", "scripts", "docs"]
           mutants_dir = ".mutmut-cache"
           """
               )
