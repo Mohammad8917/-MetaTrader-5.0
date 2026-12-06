@@ -115,11 +115,11 @@ def test_invalid_input_and_remaining_decision_paths():
     with pytest.raises(TypeError): detect_pivots([object()],1,1)
     with pytest.raises(ValueError): detect_pivots((cs[0],cs[0]),1,1)
     with pytest.raises(TypeError): classify_trend([object()])
-    with pytest.raises(ValueError): detect_structure_breaks(cs,(), "bullish")
+    with pytest.raises(TypeError): detect_structure_breaks(cs,(), "bullish")
     with pytest.raises(TypeError): detect_structure_breaks([object()],())
     with pytest.raises(ValueError): cluster_prices([True],0)
-    with pytest.raises(ValueError): find_touches(cs,True,0)
-    with pytest.raises(ValueError): find_touches(cs,10,0,wick_based=1)
+    with pytest.raises(TypeError): find_touches(cs,True,0)
+    with pytest.raises(TypeError): find_touches(cs,10,0,wick_based=1)
     with pytest.raises(TypeError): build_zones([object()])
     zone=build_zones(cluster_prices([10],0))[0]
     down= candles([(11,12,10,11),(9,10,8,9)])
@@ -135,10 +135,10 @@ def test_invalid_input_and_remaining_decision_paths():
     sweeps=detect_liquidity_sweeps(low_candles,[low])
     assert len(sweeps)==1 and sweeps[0].direction=="sell_side"
     with pytest.raises(TypeError): detect_liquidity_sweeps([object()],[low])
-    with pytest.raises(ValueError): fit_trendline(ps,"high")
+    with pytest.raises(TypeError): fit_trendline(ps,"high")
     with pytest.raises(ValueError): fit_trendline(ps[:1],PivotKind.HIGH)
     line=fit_trendline(ps,PivotKind.HIGH)
-    with pytest.raises(ValueError): line.value_at(True)
+    with pytest.raises(TypeError): line.value_at(True)
 
 def test_breakout_non_crossing_paths_at_both_zone_boundaries():
     zone=build_zones(cluster_prices([10],0))[0]
@@ -154,6 +154,12 @@ def test_touch_detection_empty_no_contact_and_tolerance_boundary():
     assert find_touches(cs,10,0.5)==()
     touches=find_touches(cs,10,1)
     assert len(touches)==1 and touches[0].distance==1.0
+    with pytest.raises(ValueError,match="level must be finite"):
+        find_touches(cs,float("nan"),0)
+    with pytest.raises(ValueError,match="tolerance must be finite"):
+        find_touches(cs,10,float("inf"))
+    with pytest.raises(TypeError,match="tolerance must be a real number"):
+        find_touches(cs,10,"1")
 
 
 def test_trendline_rejects_duplicate_pivot_indices():
