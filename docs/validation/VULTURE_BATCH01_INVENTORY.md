@@ -16,7 +16,13 @@ The recursive scan covered the repository's Python files on the hardening branch
 
 Only generated or environment directories were excluded: `venv`, `.venv`, `__pycache__`, `.git`, `build`, and `dist`.
 
-No ignore-name patterns, ignored decorators, Vulture whitelist, or source-level suppression were used.
+### A/B/C classification
+
+- **A — 40 formerly frozen production files:** all 40 production Python files in the repository tree were included. The owner-authorized freeze lift applies only to `test/hardening-batch01`.
+- **B — other production Python files:** none were present outside the 40-file production set in the scanned tree.
+- **C — tests:** all five tracked pytest modules were included.
+
+No ignore-name patterns, ignored decorators, Vulture whitelist, or source-level suppression were used. The scan itself is read-only. The small parameter corrections listed below were reviewed and committed separately under the already-authorized Phase 2 hardening work; no automated rewrite or deletion occurred.
 
 ## Reproducible command
 
